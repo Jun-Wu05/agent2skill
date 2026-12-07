@@ -19,9 +19,10 @@ labels.json 契约（宿主 agent 语义层，logtype 必须严格等于统计�
     {"classification_details": [{"logtype": "<特征值>", "meaning": "<业务含义>"}]}
     （也接受裸数组 [{"logtype": ..., "meaning": ...}]）
 
-输出: 分类结果 JSON（缺省 <输入名>_日志类型分类.json，最终产物，输入同目录）
+输出: 分类结果 JSON（缺省 日志类型分类_时间戳.json，最终产物，输入同目录，
+      固定语义名不携带源文件名）
 + 白板子规则 JSON（缺省 <输入名>_白板子规则.json，中间产物，系统临时目录）
-+ Base64 导出（白板子规则_YYYYMMDD_HHMM.txt，最终产物，输入同目录）
++ Base64 导出（白板子规则_YYYYMMDD_HHMM.txt，中间产物，临时目录）
 + stdout JSON 摘要
 
 版本守卫（guide.md 纪律，脚本不做）：重新生成本产物前，确认下游尚未
@@ -247,7 +248,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--labels", required=True, help="宿主 agent 语义标注 JSON 路径")
     parser.add_argument(
         "--output", "-o", default=None,
-        help=f"分类结果 JSON 输出路径（缺省 <输入名>{skill_report.DEFAULT_OUTPUT_SUFFIXES['classified']}）",
+        help=f"分类结果 JSON 输出路径（缺省 {skill_report.FIXED_OUTPUT_NAMES['classified'].format(timestamp='YYYYMMDD_HHMM')}）",
     )
     parser.add_argument(
         "--subrules-output", default=None,
@@ -316,10 +317,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     written = skill_report.write_result(
         subrules, subrules_output, make_export=not args.no_export,
         kind="unmappedconfig_subrules",
-        # 白板子规则 JSON 是中间产物（临时目录），Base64 是最终产物——
-        # 显式落输入同目录，不跟随 JSON 位置
-        export_path=input_path.parent
-        / skill_report.download_filename("unmappedconfig_subrules"),
+        # 白板子规则整族都是中间产物（用户裁决 2026-12-07）：JSON 与
+        # Base64 都跟随 JSON 位置写系统临时目录，工作目录只留分类结果
     )
 
     payload = {

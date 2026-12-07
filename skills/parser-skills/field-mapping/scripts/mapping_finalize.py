@@ -219,6 +219,10 @@ def _build_mapping_table_sheets(
             grid.append(["威胁类型", threat])
         if operation:
             grid.append(["操作类型", operation])
+        # 每个日志类型附一条样例日志（用户裁决 2026-12-07）
+        sample = str(entity.get("sample", "") or "")
+        if sample:
+            grid.append(["样例日志", sample])
         grid.append([])
         grid.append(["原始字段", "标准字段", "状态"])
         for entry in entity.get("normalize") or []:
