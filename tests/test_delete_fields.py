@@ -407,7 +407,7 @@ class CliEndToEndTest(unittest.TestCase):
         # 平台可导入 Base64 导出文件
         export = Path(report["export"])
         self.assertTrue(export.exists())
-        self.assertRegex(export.name, r"^fieldadjusted_config_\d{8}_\d{4}\.txt$")
+        self.assertRegex(export.name, r"^字段调整配置_\d{8}_\d{4}\.txt$")
         decoded = json.loads(base64.b64decode(export.read_text(encoding="utf-8")))
         self.assertEqual(decoded, updated)
 

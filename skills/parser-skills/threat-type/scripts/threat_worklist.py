@@ -23,7 +23,7 @@ CLI 用法:
 
 输入: 配置族文件（Base64 txt / 原生 JSON / TXT，规则数组）+
       日志数据表 Excel（须含「原始日志」列）。
-输出: 工作单 JSON（缺省 <输入名>_threat_worklist.json）+ stdout JSON 摘要。
+输出: 工作单 JSON（缺省 <输入名>_威胁工作单.json）+ stdout JSON 摘要。
 
 守卫链:
 - 无任何事件标注的子规则 → ``event_annotation_required``；

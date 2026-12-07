@@ -9,7 +9,7 @@ field-mapping 技能的阶段②脚本（收口）：宿主 agent 读取阶段�
 绑定、非法不写）与入口规则生成（白板路径），并按平台下载命名导出 Base64。
 
 CLI 用法:
-    白板路径:  python mapping_finalize.py --subrules <白板_subrules.json>
+    白板路径:  python mapping_finalize.py --subrules <白板子规则.json>
                                     --classified <分类结果.json> --mappings <判定.json>
                                     --vendor <厂商> --product <产品>
                                     [--output ...] [--entry-output ...] [--no-export]
@@ -22,11 +22,15 @@ mappings.json 契约（宿主 agent 语义层）:
     （裸数组视为纯 mappings，无 events）
 
 输出:
-    白板路径: 映射后子规则 JSON（缺省 <输入名>_mapped_subrules.json）+ 入口规则 JSON
-        （缺省 <输入名>_entry_rules.json）+ Base64 导出
-        （mappedconfig_subrules_YYYYMMDD_HHMM.txt / mappedconfig_mainrules_YYYYMMDD_HHMM.txt）
-    配置路径: 映射后配置 JSON（缺省 <输入名>_mapped_config.json）+ Base64 导出
-        （fieldmapped_config_YYYYMMDD_HHMM.txt）
+    白板路径（输入同目录，最终产物带「厂商+产品」前缀，如 360epp_入口规则_…）:
+        汇总子规则 Base64（汇总子规则_YYYYMMDD_HHMM.txt）+ 入口规则 Base64
+        （入口规则_YYYYMMDD_HHMM.txt）+ 字段映射对应表 xlsx
+        （字段映射对应表_YYYYMMDD_HHMM.xlsx——每子规则一张 sheet，头部标注
+        日志类型/事件名称/事件级别/威胁类型/操作类型，明细 原始字段|标准字段|状态）；
+        中间产物写系统临时目录（stdout 照报路径）: 映射后子规则 JSON
+        （<输入名>_子规则_映射后.json）、入口规则 JSON（<输入名>_入口规则.json）
+    配置路径: 映射后配置 JSON（缺省 <输入名>_映射后配置.json）+ Base64 导出
+        （映射后配置_YYYYMMDD_HHMM.txt）
     两者均附 stdout JSON 摘要（映射/未匹配/短路/sanitize/冲突/事件统计）。
 
 版本守卫（guide.md 纪律，脚本不做）：重新收口前确认白板子规则未因重新
@@ -49,7 +53,11 @@ from _shared import report as skill_report
 from _shared import standard_catalog
 from _shared.candidate_retrieval import DEFAULT_TOP_K, CandidateRetriever
 from _shared.config_io import ConfigIOError, load_entities
-from _shared.event_binding import ALL_EVENT_NAMES, apply_event_fields_to_sub_rules
+from _shared.event_binding import (
+    ALL_EVENT_NAMES,
+    EVENT_NAME_LEVEL_BINDING,
+    apply_event_fields_to_sub_rules,
+)
 from _shared.mapping_apply import (
     apply_decisions_to_config,
     apply_decisions_to_subrules,
@@ -138,12 +146,94 @@ def _collect_event_judgments(events: List[Any], rule_names: set) -> Tuple[Dict[s
 
 
 def _base_stem(path: Path) -> str:
-    """子规则输入名去掉 _subrules（或历史 .subrules）后缀作为产物基名。"""
+    """子规则输入名去掉 _白板子规则/_subrules（或历史 .subrules）后缀作为产物基名。"""
     stem = path.stem
-    for suffix in ("_subrules", ".subrules"):
+    for suffix in ("_白板子规则", "_subrules", ".subrules"):
         if stem.endswith(suffix):
             return stem[: -len(suffix)]
     return stem
+
+
+def _extract_chain_value(entity: dict, index: str):
+    """从 entity normalize 读取链路持有字段的值（日志类型/威胁类型/操作类型）。"""
+    for entry in entity.get("normalize") or []:
+        if isinstance(entry, dict) and entry.get("index") == index:
+            result = entry.get("result")
+            if isinstance(result, list) and result:
+                return str(result[0])
+    return None
+
+
+def _rule_logtype(entity: dict, name: str, logtypes: List[str]) -> str:
+    """子规则 → 日志类型：normalize 链路值优先，否则按规则名最长前缀匹配。
+
+    json 白板子规则没有「日志类型」normalize 条目（只有 kv 路径有）；
+    规则名形如 ``{logtype}_{feature_field}_json_子规则`` / ``{logtype}_kv_子规则``，
+    用分类结果的 logtype 清单做最长前缀匹配（处理 logtype 互为前缀的歧义）。
+    """
+    chained = _extract_chain_value(entity, "日志类型")
+    if chained:
+        return chained
+    candidates = [lt for lt in logtypes if lt and name.startswith(lt + "_")]
+    if candidates:
+        return max(candidates, key=len)
+    return name
+
+
+def _build_mapping_table_sheets(
+    mapped: List[dict],
+    judgments: Dict[str, str],
+    catalog: standard_catalog.StandardFieldCatalog,
+    logtypes: List[str],
+) -> List[dict]:
+    """映射后子规则 → 对应表 sheets（用户裁决 2026-12-07：快照定位）。
+
+    每子规则一张 sheet，sheet 名 = 日志类型；头部标注日志类型/事件名称/
+    事件级别（威胁类型/操作类型有值才加行），明细为「原始字段 | 标准字段 |
+    状态」，链路持有字段（事件名称/事件级别/日志类型）不进明细。
+    """
+    reverse = {
+        field.field_name: field.system_property_name
+        for field in catalog.fields
+    }
+    chain_held = {"事件名称", "事件级别", "日志类型"}
+    sheets: List[dict] = []
+    for entity in mapped:
+        name = str(entity.get("name", "") or "")
+        logtype = _rule_logtype(entity, name, logtypes)
+        event_name = judgments.get(name) or _extract_chain_value(entity, "事件名称")
+        event_level = (
+            EVENT_NAME_LEVEL_BINDING.get(event_name)
+            if event_name
+            else _extract_chain_value(entity, "事件级别")
+        )
+        threat = _extract_chain_value(entity, "威胁类型")
+        operation = _extract_chain_value(entity, "操作类型")
+
+        grid: List[Any] = [
+            ["日志类型", logtype],
+            ["事件名称", event_name or "-"],
+            ["事件级别", event_level or "-"],
+        ]
+        if threat:
+            grid.append(["威胁类型", threat])
+        if operation:
+            grid.append(["操作类型", operation])
+        grid.append([])
+        grid.append(["原始字段", "标准字段", "状态"])
+        for entry in entity.get("normalize") or []:
+            if not isinstance(entry, dict):
+                continue
+            index = str(entry.get("index", "") or "")
+            if not index or index in chain_held:
+                continue
+            field_eng = str(entry.get("field", "") or "")
+            if field_eng:
+                grid.append([index, reverse.get(field_eng, field_eng), "已映射"])
+            else:
+                grid.append([index, "-", "未匹配"])
+        sheets.append({"name": logtype, "grid": grid})
+    return sheets
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -267,14 +357,44 @@ def main(argv: Optional[List[str]] = None) -> int:
         entry_output = skill_report.resolve_output(
             args.entry_output, input_path, "entry_rules", base=base
         )
+        # 最终产物落「用户工作目录」＝分类结果（最终产物）所在目录；
+        # 白板子规则输入本身可能是临时目录里的中间产物，不能跟随
+        final_dir = Path(args.classified).parent
+        export_prefix = f"{args.vendor}{args.product}"
         written = skill_report.write_result(
             mapped, mapped_output, make_export=not args.no_export,
             kind="mappedconfig_subrules",
+            export_path=final_dir
+            / skill_report.download_filename(
+                "mappedconfig_subrules", prefix=export_prefix
+            ),
         )
         entry_written = skill_report.write_result(
             [entry_rule], entry_output, make_export=not args.no_export,
             kind="mappedconfig_mainrules",
+            export_path=final_dir
+            / skill_report.download_filename(
+                "mappedconfig_mainrules", prefix=export_prefix
+            ),
         )
+
+        # 字段映射对应表（快照 xlsx，最终产物，用户工作目录）
+        table_path = None
+        if not args.no_export:
+            detail_logtypes = [
+                str(item.get("logtype", "") or "")
+                for item in (classification.get("classification_details") or [])
+                if isinstance(item, dict)
+            ]
+            table_path = skill_report.write_mapping_table(
+                final_dir
+                / skill_report.download_filename(
+                    "mapping_table", prefix=export_prefix
+                ),
+                _build_mapping_table_sheets(
+                    mapped, judgments, catalog, detail_logtypes
+                ),
+            )
 
         skip_note = (
             "没有待映射字段（全部已映射或属排除索引，既有映射保留）——"
@@ -294,6 +414,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             "export": str(written["export_path"]) if written["export_path"] else None,
             "entry_output": str(entry_written["json_path"]),
             "entry_export": str(entry_written["export_path"]) if entry_written["export_path"] else None,
+            "mapping_table": str(table_path) if table_path else None,
             "field_count": len(expected),
             "matched": matched,
             "unmatched": len(expected) - matched,

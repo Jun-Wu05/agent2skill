@@ -424,7 +424,7 @@ class ThreatEntryConstructionTest(unittest.TestCase):
 class ReportTemplateTest(unittest.TestCase):
     def test_threatmapping_config_key(self):
         name = skill_report.download_filename("threatmapping_config", "20261123_0000")
-        self.assertEqual(name, "threatmapping_config_20261123_0000.txt")
+        self.assertEqual(name, "威胁映射配置_20261123_0000.txt")
 
 
 class EnumTableCaseInsensitiveTest(unittest.TestCase):

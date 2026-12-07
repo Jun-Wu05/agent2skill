@@ -649,7 +649,7 @@ class CliEndToEndTest(unittest.TestCase):
         # 平台可导入 Base64 导出文件
         export = Path(report["export"])
         self.assertTrue(export.exists())
-        self.assertRegex(export.name, r"^fieldadjusted_config_\d{8}_\d{4}\.txt$")
+        self.assertRegex(export.name, r"^字段调整配置_\d{8}_\d{4}\.txt$")
         decoded = json.loads(base64.b64decode(export.read_text(encoding="utf-8")))
         self.assertEqual(decoded, updated)
 
@@ -680,10 +680,10 @@ class CliEndToEndTest(unittest.TestCase):
         )
         self.assertEqual(code, 0, stdout)
         report = json.loads(stdout)
-        # 缺省输出路径 = <输入名>_modified.json，与输入同目录
+        # 缺省输出路径 = <输入名>_修改后.json，与输入同目录
         self.assertEqual(
             report["output"],
-            str(self.FIXTURE.with_name(self.FIXTURE.stem + "_modified.json")),
+            str(self.FIXTURE.with_name(self.FIXTURE.stem + "_修改后.json")),
         )
         default_output = Path(report["output"])
         self.addCleanup(lambda: default_output.unlink(missing_ok=True))

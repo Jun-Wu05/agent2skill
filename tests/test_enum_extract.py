@@ -144,7 +144,7 @@ class EnumExtractCliTest(unittest.TestCase):
         self.assertEqual(code, 0)
         template_path = Path(payload["template"])
         self.assertTrue(template_path.is_file())
-        self.assertTrue(template_path.name.startswith("enumvalues_"))
+        self.assertTrue(template_path.name.startswith("枚举值表_"))
         self.assertTrue(template_path.suffix == ".xlsx")
         table = load_enum_table(template_path)
         self.assertEqual(len(table["fields"]), 1)

@@ -161,7 +161,7 @@ class ThreatWorklistCliTest(unittest.TestCase):
             "--input", str(config), "--log", str(log), "--format", "json"
         )
         self.assertEqual(code, 0)
-        self.assertTrue(payload["output"].endswith("config_threat_worklist.json"))
+        self.assertTrue(payload["output"].endswith("config_威胁工作单.json"))
 
     def test_threat_field_states_reflect_config(self):
         entities = self._default_config()

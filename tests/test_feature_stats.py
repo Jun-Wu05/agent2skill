@@ -184,7 +184,8 @@ class FeatureStatsCliTest(unittest.TestCase):
             "--input", str(xlsx), "--format", "json", "--feature-field", "type"
         )
         self.assertEqual(code, 0)
-        expected = self._tmp / "logs_stats.json"
+        # 中间产物：系统临时目录 + 中文名
+        expected = Path(tempfile.gettempdir()) / "logs_特征统计.json"
         self.assertEqual(Path(payload["output"]), expected)
         self.assertTrue(expected.is_file())
 

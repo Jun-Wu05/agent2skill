@@ -18,8 +18,8 @@ CLI 用法:
                            [--output <枚举值.json>] [--template]
 
 输入: Excel 数据表（须含「原始日志」列）
-输出: 枚举值 JSON（缺省 <输入名>_enum_values.json）+ stdout JSON 摘要；
-      ``--template`` 另产映射表模板 ``enumvalues_{时间戳}.xlsx``
+输出: 枚举值 JSON（缺省 <输入名>_枚举值.json）+ stdout JSON 摘要；
+      ``--template`` 另产映射表模板 ``枚举值表_{时间戳}.xlsx``
       （Sheet 名=字段、三列，orgValue 与 EQUAL 预填、mappingValue 留空），
       供整理映射对后直接走填充入口。
 """

@@ -9,8 +9,8 @@ CLI 用法:
                          [--output <路径>] [--no-export]
 
 输入: 配置族文件（Base64 txt / 原生 JSON / TXT，规则数组）
-输出: ``<输入名>_enumunmapped.json`` + Base64 导出
-      ``enummapping_config_{时间戳}.txt`` + stdout JSON 摘要。
+输出: ``<输入名>_枚举取消后.json`` + Base64 导出
+      ``枚举映射配置_{时间戳}.txt`` + stdout JSON 摘要。
 
 守卫链（任一命中整单拒绝，一行不写）:
 - ``--fields`` 解析后为空名单 → ``invalid_input``；

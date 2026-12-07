@@ -44,7 +44,7 @@ class ClassifyFinalizeCliTest(unittest.TestCase):
             tmp_root.rmdir()
 
     def _prepare(self, lines, format_args, labels, name="logs.xlsx"):
-        """跑阶段①产 stats.json，写 labels.json，返回 (xlsx, stats, labels)。"""
+        """跑阶段①产 stats.json（中间产物，临时目录），写 labels.json，返回 (xlsx, stats, labels)。"""
         xlsx = self._tmp / name
         make_xlsx(xlsx, [["原始日志"]] + [[line] for line in lines])
         buf = io.StringIO()
@@ -53,7 +53,7 @@ class ClassifyFinalizeCliTest(unittest.TestCase):
                 ["--input", str(xlsx), "--feature-field", "type", *format_args]
             )
         assert code == 0, buf.getvalue()
-        stats = self._tmp / (name.replace(".xlsx", "_stats.json"))
+        stats = Path(json.loads(buf.getvalue())["output"])
         assert stats.is_file()
         labels_path = self._tmp / "labels.json"
         labels_path.write_text(
@@ -100,7 +100,7 @@ class ClassifyFinalizeCliTest(unittest.TestCase):
 
         export = Path(payload["export"])
         self.assertTrue(export.is_file())
-        self.assertRegex(export.name, r"^unmappedconfig_subrules_\d{8}_\d{4}\.txt$")
+        self.assertRegex(export.name, r"^白板子规则_\d{8}_\d{4}\.txt$")
         decoded = json.loads(base64.b64decode(export.read_text(encoding="utf-8")))
         self.assertEqual(decoded, subrules)
 
@@ -168,7 +168,7 @@ class ClassifyFinalizeCliTest(unittest.TestCase):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             feature_stats.main(["--input", str(xlsx), "--format", "kv", "--feature-field", "type"])
-        stats = self._tmp / "logs_stats.json"
+        stats = Path(json.loads(buf.getvalue())["output"])
         labels = self._tmp / "labels.json"
         labels.write_text(json.dumps({"classification_details": []}), encoding="utf-8")
         code, payload = self._run_finalize(xlsx, stats, labels)
@@ -182,7 +182,7 @@ class ClassifyFinalizeCliTest(unittest.TestCase):
         code, payload = self._run_finalize(xlsx, stats, labels, "--no-export")
         self.assertEqual(code, 0)
         self.assertIsNone(payload["export"])
-        exports = list(self._tmp.glob("unmappedconfig_subrules_*.txt"))
+        exports = list(self._tmp.glob("白板子规则_*.txt"))
         self.assertEqual(exports, [])
 
     def test_custom_output_paths(self):

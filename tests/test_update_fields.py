@@ -369,7 +369,7 @@ class UpdateCliTest(unittest.TestCase):
         payload = json.loads(buffer.getvalue())
         self.assertEqual(payload["status"], "success")
         out = Path(payload["output"])
-        self.assertEqual(out.name, f"{src.stem}_modified.json")
+        self.assertEqual(out.name, f"{src.stem}_修改后.json")
         self.assertTrue(out.exists())
         updated = json.loads(out.read_text(encoding="utf-8"))
         self.assertEqual(updated[0]["name"], f"{NEW}_特征_json_子规则")

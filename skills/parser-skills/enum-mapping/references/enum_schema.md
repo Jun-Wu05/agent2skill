@@ -31,7 +31,7 @@
 | `value_counts` / `unique_count` | 每值计数与唯一值数，**全量不截断** |
 | `original_log` | 每值首条原始日志样本（截断 300 字符），只含 `values` 内的值 |
 | `truncated` | `true` 表示值列表被 `max_values` 截断（计数仍全量） |
-| `--template` | 另产映射表模板 `enumvalues_{时间戳}.xlsx`：Sheet 名=字段、三列、orgValue 与 EQUAL 预填、mappingValue 留空 |
+| `--template` | 另产映射表模板 `枚举值表_{时间戳}.xlsx`：Sheet 名=字段、三列、orgValue 与 EQUAL 预填、mappingValue 留空 |
 
 ## 2. 映射对 JSON（宿主 agent 判定产物，填充输入）
 
@@ -62,7 +62,7 @@
 
 ## 4. 填充/取消产物
 
-**`<输入名>_enumfilled.json` / `<输入名>_enumunmapped.json`**——原配置数组（深拷贝改写）：
+**`<输入名>_枚举填充后.json` / `<输入名>_枚举取消后.json`**——原配置数组（深拷贝改写）：
 
 - 填充：目标条目 `mappings` 按 orgValue 合并更新（同 orgValue 更新 mappingValue/mappingType、新值追加、未提及保留）；条目外层 value/field/sim 等元数据不动；addFields 里目标字段固定值绑定删除（`%{}` 引用保留，清空的 addFields 条目整体移除）
 - 取消：目标条目 `mappings` 置空 `[]`，条目与 field 标注保留

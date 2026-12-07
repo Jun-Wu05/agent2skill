@@ -15,7 +15,7 @@ CLI 用法:
                             [--output <统计报告.json>]
 
 输入: Excel 数据表（须含「原始日志」列）
-输出: 统计报告 JSON（缺省 <输入名>_stats.json）+ stdout JSON 摘要
+输出: 统计报告 JSON（缺省 <输入名>_特征统计.json，中间产物，系统临时目录）+ stdout JSON 摘要
 
 数据裁决（全部确定性，逐项记入报告 adjudications 字段供宿主 agent 核对）:
 - 声称 kv 分隔符零匹配且字段分隔符为空白时，对称重试另一种键值分隔符；
