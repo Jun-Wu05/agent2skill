@@ -63,7 +63,7 @@
 |---|---|
 | `mappings[].standard` | 该字段候选列表里的中文系统属性名，或字面量 `未匹配`；候选外/目录外/黑名单名会被收口降级为未匹配并记 `sanitized.degraded` |
 | 集合对齐 | 臆造字段名被裁剪（`trimmed`）、遗漏字段回填未匹配（`backfilled`）、重复判定 first-wins（`duplicates`）——均记入 stdout 摘要 |
-| `events[]` | 每条子规则至多一行；`event_name` 须 21 分类名单逐字命中；未知规则名/非法事件名跳过不写（摘要记 `events.unknown_rule` / `events.invalid_event`）；配置路径无此段 |
+| `events[]` | 每条子规则至多一行；`event_name` 须 22 分类名单逐字命中；未知规则名/非法事件名跳过不写（摘要记 `events.unknown_rule` / `events.invalid_event`）；配置路径无此段 |
 | 裸数组 | mappings.json 顶层数组视为纯 mappings（无 events） |
 
 ## 3. 白板路径产物

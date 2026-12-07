@@ -172,5 +172,27 @@ class ApplyEventFieldsTest(unittest.TestCase):
         self.assertEqual(updated[0]["normalize"][1]["result"], ["登录事件"])
 
 
+class NonThreatFallbackTest(unittest.TestCase):
+    """非威胁组兜底类「其他日志」：无贴切类目时降级写入，级别绑定「信息」。"""
+
+    def test_fallback_in_binding_table_with_info_level(self):
+        from _shared import event_binding as eb
+
+        self.assertIn("其他日志", eb.NON_THREAT_EVENT_NAMES)
+        self.assertEqual(eb.EVENT_NAME_LEVEL_BINDING["其他日志"], "信息")
+        self.assertIn("其他日志", eb.ALL_EVENT_NAMES)
+
+    def test_fallback_event_writes_name_and_info_level(self):
+        rules = [_sub_rule("asset_json_子规则")]
+        updated = apply_event_fields_to_sub_rules(
+            rules, {"asset_json_子规则": "其他日志"}
+        )
+        fields = updated[0]["parser"]["filter"][0]["fields"]
+        self.assertEqual(fields[EVENT_NAME_FIELD], "其他日志")
+        self.assertEqual(fields[EVENT_LEVEL_FIELD], "信息")
+        self.assertEqual(updated[0]["normalize"][0]["index"], EVENT_NAME_FIELD)
+        self.assertEqual(updated[0]["normalize"][1]["value"], "0")
+
+
 if __name__ == "__main__":
     unittest.main()
