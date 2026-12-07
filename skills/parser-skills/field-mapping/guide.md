@@ -14,7 +14,7 @@
 
 ## 前置条件
 
-- **白板路径**：日志类型提取产物 `<输入名>_subrules.json` + `<输入名>_classified.json`（见其 guide 第 5 步）；向用户问清**数据源厂商与产品**（入口规则必填，缺失整单拒绝）
+- **白板路径**：日志类型提取产物 `<输入名>_白板子规则.json`（中间产物，系统临时目录，路径见其 stdout 摘要）+ `<输入名>_日志类型分类.json`（输入同目录，见其 guide 第 5 步）；向用户问清**数据源厂商与产品**（入口规则必填，缺失整单拒绝）
 - **配置路径**：配置族文件（Base64 txt / 原生 JSON / TXT，规则数组）
 - 标准字段目录（625 条）与同义词/标签资产随技能仓库提供，脚本自动定位，无需用户输入
 
@@ -30,10 +30,10 @@
 
 ```bash
 python <parser-skills>/field-mapping/scripts/mapping_candidates.py \
-  --subrules <输入名>_subrules.json [--excel <日志表.xlsx>]
+  --subrules <输入名>_白板子规则.json [--excel <日志表.xlsx>]
 ```
 
-产出 `<输入名>_subrules_candidates.json`：每个待映射字段的 Top-10 候选（附分数/英文名/对象/类型/描述/枚举白名单）+ 值画像（`--excel` 给了用全量日志，否则用白板自带样本）+ 枚举短路标记。
+产出 `<输入名>_映射候选.json`（中间产物，缺省写系统临时目录，stdout 摘要报完整路径）：每个待映射字段的 Top-10 候选（附分数/英文名/对象/类型/描述/枚举白名单）+ 值画像（`--excel` 给了用全量日志，否则用白板自带样本）+ 枚举短路标记。
 
 **完成判据**：stdout `status: success`；`field_count` 与白板字段数一致。全部已映射或属排除索引时**成功跳过**（空候选单、`field_count: 0`）——如实告知用户即可。
 
@@ -71,17 +71,19 @@ python <parser-skills>/field-mapping/scripts/mapping_candidates.py \
 
 ```bash
 python <parser-skills>/field-mapping/scripts/mapping_finalize.py \
-  --subrules <输入名>_subrules.json --classified <输入名>_classified.json \
+  --subrules <输入名>_白板子规则.json --classified <输入名>_日志类型分类.json \
   --mappings mappings.json --vendor <厂商> --product <产品>
 ```
 
-产出（均在输入同目录）：
+产出（最终产物带「厂商+产品」前缀，落分类结果同目录（用户工作目录）；中间产物写系统临时目录）：
 
 | 产物 | 文件 | 用途 |
 |---|---|---|
-| 映射后子规则 | `<输入名>_mapped_subrules.json` | 字段映射 + 事件标注写回的子规则 |
-| 入口规则 | `<输入名>_entry_rules.json` | 按 logtype 路由到子规则的总闸（本身不含映射） |
-| Base64 导出 | `mappedconfig_subrules_YYYYMMDD_HHMM.txt` + `mappedconfig_mainrules_YYYYMMDD_HHMM.txt` | 平台可导入（`--no-export` 跳过） |
+| 汇总子规则 | `<厂商产品>_汇总子规则_YYYYMMDD_HHMM.txt` | 平台可导入的映射后子规则 Base64（`--no-export` 跳过） |
+| 入口规则 | `<厂商产品>_入口规则_YYYYMMDD_HHMM.txt` | 平台可导入的路由总闸 Base64（`--no-export` 跳过） |
+| 字段映射对应表 | `<厂商产品>_字段映射对应表_YYYYMMDD_HHMM.xlsx` | 判定快照：每子规则一张 sheet（头部标注日志类型/事件名称/事件级别/威胁类型/操作类型，明细 原始字段\|标准字段\|状态，含未匹配行）——人读与改规则时参照，修改走手动调整（`--no-export` 跳过） |
+| 映射后子规则 JSON | `<输入名>_子规则_映射后.json` | 中间产物，与汇总子规则内容等同 |
+| 入口规则 JSON | `<输入名>_入口规则.json` | 中间产物，与入口规则 Base64 内容等同 |
 
 **完成判据**：stdout `status: success`。
 
@@ -97,7 +99,7 @@ python <parser-skills>/field-mapping/scripts/mapping_finalize.py \
 2. 同白板路径第 3 步写 mappings.json（**只写 mappings 段，无 events**——配置路径不做事件标注）
 3. `python <parser-skills>/field-mapping/scripts/mapping_finalize.py --config <配置文件> --mappings mappings.json`
 
-产物：`<输入名>_mapped_config.json` + `fieldmapped_config_YYYYMMDD_HHMM.txt`。既有映射（field 非空的条目）原样保留且在占用裁决中恒赢。
+产物：`<输入名>_映射后配置.json` + `映射后配置_YYYYMMDD_HHMM.txt`。既有映射（field 非空的条目）原样保留且在占用裁决中恒赢。
 
 ## 手动调整（改判 / 清除归属映射）
 
@@ -109,7 +111,7 @@ python <parser-skills>/field-mapping/scripts/mapping_adjust.py \
   [--target <子规则,...>] [--group all|threat|non-threat] [--no-export]
 ```
 
-产物：`<输入名>_adjusted.json` + Base64 导出 `mappingadjusted_config_{时间戳}.txt`。stdout 摘要含 sets/clears 逐目标明细（changed/unchanged/cleared/skipped 与 previous_values 旧值清单），逐项核对。
+产物：`<输入名>_归属调整.json` + Base64 导出 `归属调整配置_{时间戳}.txt`。stdout 摘要含 sets/clears 逐目标明细（changed/unchanged/cleared/skipped 与 previous_values 旧值清单），逐项核对。
 
 操作要点：
 

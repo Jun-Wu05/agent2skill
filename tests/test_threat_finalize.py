@@ -214,7 +214,7 @@ class ThreatFinalizeCliTest(unittest.TestCase):
         )
         # Base64 导出可回解
         export = Path(payload["export"])
-        self.assertIn("threatmapping_config_", export.name)
+        self.assertIn("威胁映射配置_", export.name)
         decoded = decode_config_text(export.read_text(encoding="utf-8"))
         self.assertEqual(len(decoded), 3)
 

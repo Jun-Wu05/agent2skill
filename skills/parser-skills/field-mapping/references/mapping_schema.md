@@ -68,23 +68,31 @@
 
 ## 3. 白板路径产物
 
-**`<输入名>_mapped_subrules.json`**——白板子规则数组，收口后每条：
+最终产物（输入同目录，带「厂商+产品」前缀）：汇总子规则 Base64（`汇总子规则_YYYYMMDD_HHMM.txt`）、入口规则 Base64（`入口规则_YYYYMMDD_HHMM.txt`）、字段映射对应表 xlsx（`字段映射对应表_YYYYMMDD_HHMM.xlsx`）。中间产物（系统临时目录）：映射后子规则 JSON（`<输入名>_子规则_映射后.json`）、入口规则 JSON（`<输入名>_入口规则.json`）——与同名 Base64 内容等同。
+
+**映射后子规则 JSON**——白板子规则数组，收口后每条：
 
 - 命中判定的 normalize 条目：`field`=标准字段目录字段名（英文别名，平台原生形态）、`entity`=目录首个对象、`sim`=true、`core`=false
 - 未匹配/占用冲突败者：`field`/`entity`/`sim`/`core` 置 null（防重新映射残留）
 - 排除索引（original_log / 日志类型）原样保留
 - 事件标注（有判定的子规则）：parser.filter 末尾追加 `{"fields": {"事件名称": ..., "事件级别": ...}, "name": "addFields", "id": ""}`；normalize 末尾追加事件名称/事件级别两条目（EQUAL 恒等映射；级别 `value` 写码值、`result` 保持显示值，长度按该子规则样本数）
 
-**`<输入名>_entry_rules.json`**——单元素数组（一条入口规则）：
+**入口规则 JSON**——单元素数组（一条入口规则）：
 
 - `name`：`{厂商}_{产品}_通用_入口规则{MMDD}`；parser 按 log_format 五分支配置（纯JSON：json + conditionMatch + 日志类型映射；syslog+JSON：orgRegex + conditionMatch；纯KV：delimitWithKeyMap + 日志类型映射 + kv conditionMatch；syslog+KV：orgRegex + conditionMatch；其余：orgRegex + redirect）
 - `sample`：各 logtype 样本以 `#next#` 连接；normalize 预置 original_log（result=样本列表），纯 JSON/纯 KV 另有「日志类型」占位条目
 - `properties`：日志类型（log_type）+ 解析规则链（rule_name_list）+ 数据源三声明（product / log_vendor / data_source）；数据源固定值绑定 addFields 追加在 filter 末尾
 - 入口规则本身不含字段映射
 
+**字段映射对应表 xlsx**——判定快照，只读存档（修改走手动调整 `mapping_adjust.py`）：
+
+- 每子规则一张 sheet，sheet 名 = 日志类型
+- 头部标注：日志类型 / 事件名称 / 事件级别（威胁类型 / 操作类型有值才加行）
+- 明细：原始字段 | 标准字段（中文） | 状态（已映射/未匹配），未匹配行照列；链路持有字段（事件名称/事件级别/日志类型）不进明细
+
 ## 4. 配置路径产物
 
-**`<输入名>_mapped_config.json`**——原配置数组（递归遍历所有 normalize）：
+**`<输入名>_映射后配置.json`**——原配置数组（递归遍历所有 normalize）：
 
 - 只写 index 命中判定**且原 field 为空**的条目；既有映射（field 非空）原样保留
 - 未匹配条目保持原样（field 仍为空）；排除索引不动
@@ -108,7 +116,7 @@
 
 **目标寻址**：原始字段名（index）或标准字段名（field）同名命中；缺省作用域内全部命中条目一并调整（同名字段跨子规则共享一次调整）。标准字段名中英文均可（目录四路索引互通）；**写回统一为目录字段名（英文别名，平台原生形态）**——判定词表（候选/契约里的中文名）与写回形态是同一标准的两个名字，占用比对前也经目录归一，跨形态互认。
 
-**`<输入名>_adjusted.json`**——原配置数组（深拷贝改写）：
+**`<输入名>_归属调整.json`**——原配置数组（深拷贝改写）：
 
 - set 命中条目：`field`=目录字段名（英文别名，平台原生形态）、`entity`=目录首个对象（中文）、`sim`=true、`core`=false（四件与收口写回同一来源）
 - clear 命中条目：`field`/`entity`/`sim`/`core` 置 null；条目本身与 `mappings` 原样保留——与取消值映射（置空 mappings、标注保留）镜像对称

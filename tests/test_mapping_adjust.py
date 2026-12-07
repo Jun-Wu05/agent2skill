@@ -100,7 +100,7 @@ class MappingAdjustCliTest(unittest.TestCase):
         code, payload = self._run("--input", str(config), "--set", "src_ip=源地址")
         self.assertEqual(code, 0)
         self.assertEqual(payload["status"], "success")
-        self.assertTrue(payload["output"].endswith("_adjusted.json"))
+        self.assertTrue(payload["output"].endswith("_归属调整.json"))
         result = self._read_output(payload)
         entry = result[0]["normalize"][0]
         self.assertEqual(entry["field"], "src_address")

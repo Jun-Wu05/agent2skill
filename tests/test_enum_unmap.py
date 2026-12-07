@@ -92,7 +92,7 @@ class EnumUnmapCliTest(unittest.TestCase):
         code, payload = self._run("--input", str(config), "--fields", "event_type")
         self.assertEqual(code, 0)
         self.assertEqual(payload["status"], "success")
-        self.assertTrue(payload["output"].endswith("_enumunmapped.json"))
+        self.assertTrue(payload["output"].endswith("_枚举取消后.json"))
         result = self._read_output(payload)
         entry = result[0]["normalize"][0]
         self.assertEqual(entry["mappings"], [])

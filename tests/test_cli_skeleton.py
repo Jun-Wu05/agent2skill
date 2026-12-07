@@ -199,13 +199,13 @@ class RunCliContractTest(unittest.TestCase):
         report = json.loads(stdout)
         self.assertEqual(report["status"], "success")
         self.assertEqual(report["message"], "count=1")
-        default_output = self._tmp / "config_modified.json"
+        default_output = self._tmp / "config_修改后.json"
         self.assertEqual(Path(report["output"]), default_output)
         updated = json.loads(default_output.read_text(encoding="utf-8"))
         self.assertEqual(updated[0]["name"], "rule_a")
         export = Path(report["export"])
         self.assertTrue(export.exists())
-        self.assertRegex(export.name, r"^fieldadjusted_config_\d{8}_\d{4}\.txt$")
+        self.assertRegex(export.name, r"^字段调整配置_\d{8}_\d{4}\.txt$")
         decoded = json.loads(base64.b64decode(export.read_text(encoding="utf-8")))
         self.assertEqual(decoded, updated)
 

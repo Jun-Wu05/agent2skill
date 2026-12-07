@@ -19,8 +19,8 @@ CLI 用法:
         "pairs": [{"mappingType", "orgValue", "mappingValue"}]}],
         "skipped_rules": [...]}``（裸数组视为纯 groups；skipped_rules
         可省）。
-输出: ``<输入名>_threatfilled.json`` + Base64 导出
-      ``threatmapping_config_{时间戳}.txt`` + stdout JSON 摘要。
+输出: ``<输入名>_威胁填充后.json`` + Base64 导出
+      ``威胁映射配置_{时间戳}.txt`` + stdout JSON 摘要。
 
 守卫链（任一命中整单拒绝，一行不写）:
 - 工作单/判定文件缺失或结构不符 → ``input_required`` / ``invalid_input``；

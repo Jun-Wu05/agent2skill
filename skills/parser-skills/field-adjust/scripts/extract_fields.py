@@ -19,7 +19,7 @@ CLI 用法:
                             [--output <输出.json>] [--no-export]
 
 输入支持: Base64 txt / 原生 JSON / TXT（须为 JSON 数组）
-输出: 修改后配置 JSON + 平台可导入的 Base64 文件（fieldadjusted_config_YYYYMMDD_HHMM.txt）
+输出: 修改后配置 JSON + 平台可导入的 Base64 文件（字段调整配置_YYYYMMDD_HHMM.txt）
 """
 
 from __future__ import annotations

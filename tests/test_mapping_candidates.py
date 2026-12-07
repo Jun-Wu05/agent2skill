@@ -402,7 +402,9 @@ class CliTest(unittest.TestCase):
         self.assertEqual(payload["status"], "success")
         self.assertEqual(payload["field_count"], 3)
         output = Path(payload["output"])
-        self.assertEqual(output, self._tmp / "whiteboard_subrules_candidates.json")
+        # 中间产物：系统临时目录 + 中文名
+        self.assertEqual(output.name, "whiteboard_subrules_映射候选.json")
+        self.assertEqual(output.parent, Path(tempfile.gettempdir()))
         document = json.loads(output.read_text(encoding="utf-8"))
         by_field = {f["field"]: f for f in document["fields"]}
         self.assertIn("目的地址", [c["name"] for c in by_field["dst_ip"]["candidates"]])

@@ -17,8 +17,8 @@ CLI 用法:
         ``_shared/enum_table.normalize_pairs``；
       - ``--excel`` 映射表（Sheet 名=目标字段、三列，经
         ``_shared/enum_table.load_enum_table`` 读取）。
-输出: ``<输入名>_enumfilled.json`` + Base64 导出
-      ``enummapping_config_{时间戳}.txt`` + stdout JSON 摘要。
+输出: ``<输入名>_枚举填充后.json`` + Base64 导出
+      ``枚举映射配置_{时间戳}.txt`` + stdout JSON 摘要。
 
 守卫链（任一命中整单拒绝，一行不写）:
 - ``--mappings`` 与 ``--excel`` 必须二选一；

@@ -14,8 +14,8 @@ CLI 用法:
 
 输入: 配置族文件（Base64 txt / 原生 JSON / TXT，规则数组；日志分类/
       字段映射的产物同为规则数组，不做来源区分）
-输出: ``<输入名>_adjusted.json`` + Base64 导出
-      ``mappingadjusted_config_{时间戳}.txt`` + stdout JSON 摘要
+输出: ``<输入名>_归属调整.json`` + Base64 导出
+      ``归属调整配置_{时间戳}.txt`` + stdout JSON 摘要
       （sets/clears 逐目标明细，含 previous_values 旧值清单）。
 
 作用域: 缺省全局生效（同 index/field 名的全部条目一并调整）；

@@ -117,15 +117,33 @@ class ExportNameTemplateTest(unittest.TestCase):
     def test_new_download_kinds(self):
         self.assertEqual(
             skill_report.download_filename("mappedconfig_subrules", "20261119_1200"),
-            "mappedconfig_subrules_20261119_1200.txt",
+            "汇总子规则_20261119_1200.txt",
         )
         self.assertEqual(
             skill_report.download_filename("mappedconfig_mainrules", "20261119_1200"),
-            "mappedconfig_mainrules_20261119_1200.txt",
+            "入口规则_20261119_1200.txt",
         )
         self.assertEqual(
             skill_report.download_filename("fieldmapped_config", "20261119_1200"),
-            "fieldmapped_config_20261119_1200.txt",
+            "映射后配置_20261119_1200.txt",
+        )
+        self.assertEqual(
+            skill_report.download_filename("mapping_table", "20261119_1200"),
+            "字段映射对应表_20261119_1200.xlsx",
+        )
+
+    def test_prefix_prepends_vendor_product(self):
+        self.assertEqual(
+            skill_report.download_filename(
+                "mappedconfig_mainrules", "20261119_1200", prefix="奇安信天擎"
+            ),
+            "奇安信天擎_入口规则_20261119_1200.txt",
+        )
+        self.assertEqual(
+            skill_report.download_filename(
+                "mapping_table", "20261119_1200", prefix="360epp"
+            ),
+            "360epp_字段映射对应表_20261119_1200.xlsx",
         )
 
 
@@ -224,14 +242,22 @@ class WhiteboardPathEndToEndTest(unittest.TestCase):
         self.assertTrue(entry["name"].startswith("奇安信_天擎_通用_入口规则"))
         self.assertEqual(entry["parser"]["name"], "json")
 
-        # Base64 导出（缺省命名契约）
+        # Base64 导出（中文名 + 厂商产品前缀，落输入同目录）
         self.assertTrue(
-            glob.glob(str(self._tmp / "mappedconfig_subrules_*.txt"))
+            glob.glob(str(self._tmp / "奇安信天擎_汇总子规则_*.txt"))
         )
         self.assertTrue(
-            glob.glob(str(self._tmp / "mappedconfig_mainrules_*.txt"))
+            glob.glob(str(self._tmp / "奇安信天擎_入口规则_*.txt"))
         )
-        export_path = glob.glob(str(self._tmp / "mappedconfig_subrules_*.txt"))[0]
+        # 字段映射对应表（快照 xlsx）
+        table_path = payload["mapping_table"]
+        self.assertTrue(table_path)
+        self.assertTrue(Path(table_path).is_file())
+        self.assertEqual(
+            Path(table_path).parent, self._tmp
+        )
+        self.assertTrue(Path(table_path).name.startswith("奇安信天擎_字段映射对应表_"))
+        export_path = glob.glob(str(self._tmp / "奇安信天擎_汇总子规则_*.txt"))[0]
         decoded = base64.b64decode(
             Path(export_path).read_text(encoding="utf-8").strip()
         )
@@ -241,19 +267,23 @@ class WhiteboardPathEndToEndTest(unittest.TestCase):
         code, stdout = self._run()
         self.assertEqual(code, 0)
         payload = json.loads(stdout)
-        self.assertEqual(
-            Path(payload["output"]), self._tmp / "whiteboard_mapped_subrules.json"
-        )
-        self.assertEqual(
-            Path(payload["entry_output"]), self._tmp / "whiteboard_entry_rules.json"
-        )
+        # 中间产物：系统临时目录 + 中文名
+        out = Path(payload["output"])
+        self.assertEqual(out.name, "whiteboard_子规则_映射后.json")
+        self.assertEqual(out.parent, Path(tempfile.gettempdir()))
+        entry_out = Path(payload["entry_output"])
+        self.assertEqual(entry_out.name, "whiteboard_入口规则.json")
+        self.assertEqual(entry_out.parent, Path(tempfile.gettempdir()))
 
     def test_no_export_flag(self):
         code, stdout = self._run(["--no-export"])
         self.assertEqual(code, 0)
         payload = json.loads(stdout)
         self.assertIsNone(payload["export"])
-        self.assertFalse(glob.glob(str(self._tmp / "mappedconfig_*.txt")))
+        self.assertIsNone(payload["mapping_table"])
+        self.assertFalse(glob.glob(str(self._tmp / "*_汇总子规则_*.txt")))
+        self.assertFalse(glob.glob(str(self._tmp / "*_入口规则_*.txt")))
+        self.assertFalse(glob.glob(str(self._tmp / "*_字段映射对应表_*.xlsx")))
 
 
 class ConfigPathEndToEndTest(unittest.TestCase):
@@ -304,7 +334,7 @@ class ConfigPathEndToEndTest(unittest.TestCase):
         self.assertEqual(payload["matched"], 1)
         self.assertEqual(payload["unmatched"], 1)
         self.assertEqual(
-            Path(payload["output"]), self._tmp / "config_mapped_config.json"
+            Path(payload["output"]), self._tmp / "config_映射后配置.json"
         )
         updated = json.loads(Path(payload["output"]).read_text(encoding="utf-8"))
         by_index = {e["index"]: e for e in updated[0]["normalize"]}
@@ -313,7 +343,7 @@ class ConfigPathEndToEndTest(unittest.TestCase):
         # 未匹配保持原样（field 仍为空），既有映射保留
         self.assertIsNone(by_index["user"]["field"])
         self.assertEqual(by_index["legacy"]["field"], "外部映射名")
-        self.assertTrue(glob.glob(str(self._tmp / "fieldmapped_config_*.txt")))
+        self.assertTrue(glob.glob(str(self._tmp / "映射后配置_*.txt")))
 
     def test_a6_existing_occupant_wins(self):
         config = self._write_config(
