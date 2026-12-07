@@ -1,6 +1,6 @@
 # 字段调整（field-adjust）子模块指南
 
-> parser-skills 的子模块：对解析规则（Base64 配置或映射生成的子规则）执行字段级操作——添加、删除、合并、base64 解码、正则提取。当前已实现【添加字段】（`scripts/add_fields.py`）、【删除字段】（`scripts/delete_fields.py`）、【合并字段】（`scripts/merge_fields.py`）、【base64 解码】（`scripts/decode_fields.py`）与【正则提取】（`scripts/extract_fields.py`）五个子命令，field-adjust 子模块全部交付。
+> parser-skills 的子模块：对解析规则（Base64 配置或映射生成的子规则）执行字段级操作——添加、删除、合并、base64 解码、正则提取、改值。当前已实现【添加字段】（`scripts/add_fields.py`）、【删除字段】（`scripts/delete_fields.py`）、【合并字段】（`scripts/merge_fields.py`）、【base64 解码】（`scripts/decode_fields.py`）、【正则提取】（`scripts/extract_fields.py`）与【改值】（`scripts/update_fields.py`）六个子命令，field-adjust 子模块全部交付。
 
 ## 何时使用
 
@@ -11,11 +11,13 @@
 - 用户说「合并字段」「把 X 和 Y 合并成 Z」时 → **merge 子命令**（至少 2 个源字段 + 1 个合并目标字段，支持分隔符）
 - 用户说「base64 解码 X」「解码字段 X / Y」「还原 X 的明文」且 X 是**已有字段**时 → **base64-decode 子命令**（原地覆盖字段值，不新增字段）
 - 用户说「正则提取」「从原始日志/某字段里提取 X」且能给出（或由 agent 按样本生成）正则时 → **regex-extract 子命令**（从已有字段提取新字段）。「原始日志里的 X」指 original_log、「请求头里的 X」指 req_header
+- 用户说「改值」「改日志类型」「把日志类型 X 改成 Y」且 X 是**已存在的日志类型固定值**时 → **update 子命令**（路由键全链一致改，见改值章节）
 - **消歧边界**（不得互换）：
   - 「删除字段 X」是字段调整（移除整个字段）→ 本模块 delete 子命令
-  - 「取消/删除 X 的映射」是取消映射（只清 mappings，字段保留）→ enum-mapping 子模块（未实现）
-  - 「把 X 当作日志类型」是日志类型提取 → log-classification 子模块（未实现）
-  - 「正则提取 X」是按正则生成新字段 → 本模块 regex-extract 子命令；「提取 X 的枚举值」是枚举提取 → enum-mapping 子模块（未实现）
+  - 「取消/删除 X 的映射」是取消映射（只清 mappings，字段保留）→ enum-mapping 子模块
+  - 「把 X 当作日志类型」是日志类型提取 → log-classification 子模块
+  - 「正则提取 X」是按正则生成新字段 → 本模块 regex-extract 子命令；「提取 X 的枚举值」是枚举提取 → enum-mapping 子模块
+  - 「改日志类型的值」→ 本模块 update 子命令（日志类型是保留字段删不得，改值是唯一修改通道）；【事件名称】的修改不走改值——delete + add 两步（先删绑定对再重新标注）
 
 ## 前置条件
 
@@ -25,6 +27,7 @@
 - merge：用户指定了至少 2 个源字段名（逗号分隔）与合并产出的目标字段名；分隔符缺省为空字符串
 - base64-decode：用户指定了要解码的**已有字段**名（一个或多个，逗号分隔）；解码只写运行时覆盖指令，值由解析器在运行时还原
 - regex-extract：用户指定了被提取的**已有字段**名与正则表达式（正则可由 agent 按该字段的样本值生成后传入，但必须全匹配样本整条）；新字段名可缺省（按关键词自动命名）
+- update：用户指定了**已存在**的日志类型旧值与新值（新值必须是固定值，不支持 `%{...}` 引用）
 
 ## 输入/输出契约
 
@@ -44,10 +47,10 @@
   - `rule_name_not_found`：`--target` 未知名，或 `--group` 组内无匹配
   - `event_annotation_required`：按威胁/非威胁分组时配置内无任何【事件名称】标注
   - `field_reference_conflict`：被删字段仍被 merger 源字段或 `%{字段}` 占位引用
-  - `field_not_found`：合并的源字段、要解码的字段或正则提取的被提取字段不存在于任何（目标）子规则（附字段并集预览）
+  - `field_not_found`：合并的源字段、要解码的字段、正则提取的被提取字段不存在于任何（目标）子规则，或改值的旧日志类型不存在（附字段并集/现有日志类型预览）
   - `invalid_pattern`：正则表达式不合法（无法编译）
   - `pattern_mismatch`：正则无法全匹配被提取字段的样本整条（必须整条匹配才能生效）
-  - `invalid_input`：数据为空 / 字段名为空 / 源字段少于 2 个 / 合并目标自引用 / 未指定被提取字段或正则 / `--target` 解析后为空名单（全为分隔符/空白/空字符串时不静默全量，整单拒绝）
+  - `invalid_input`：数据为空 / 字段名为空 / 源字段少于 2 个 / 合并目标自引用 / 未指定被提取字段或正则 / `--target` 解析后为空名单（全为分隔符/空白/空字符串时不静默全量，整单拒绝）/ 改值的旧值或新值为空、新旧相同、新值为引用型
 
 ## 调用方式
 
@@ -276,6 +279,36 @@ per-entity 自适应：缺被提取字段的子规则**跳过并按名报告**�
 4. **新增字段名事件字段拦截**：新增字段名为【事件名称】或【事件级别】→ `invalid_event_name`（提取值无 21 分类保证，事件字段请走添加字段）
 5. **样本全匹配校验**：任一有样本的目标子规则无法全匹配 → `pattern_mismatch` 整体拒绝（正则是全域输入，静默写入即静默失败）
 6. **新字段名冲突**：显式指定的新字段名在任一目标子规则已存在 → `field_conflict`（请先删除或更换名称；自动命名的 new 前缀会自行消解冲突）
+
+## 改值（update 子命令）
+
+脚本位于本子模块：`scripts/update_fields.py`。输出契约与 add / delete / merge / base64-decode / regex-extract 一致（修改后 JSON + Base64 导出 + stdout 报告，不原地覆盖输入）。
+
+日志类型是子规则分流的路由键，属系统保留字段——删除被拦截（`reserved_field_rejected`）、再新增被拦截（`field_conflict`），写错路由键只能手编 JSON。update 补上唯一合法的修改通道：**全链一致改**。
+
+```bash
+# 把日志类型「防人司」全链改为「防火墙」（子规则值/绑定/名称 + 入口路由条件与 properties）
+python <parser-skills>/field-adjust/scripts/update_fields.py \
+  --input <配置文件> --from 防人司 --to 防火墙
+```
+
+`--from`／`--to` 均必填；不支持 `--target`／`--group`（按旧值全链寻址）。
+
+### 数据操作（scripts/update_fields.py）
+
+旧值在配置中的出现点逐一同步，不做半截改：
+
+1. **子规则侧**：normalize 日志类型条目值（`result`）、addFields 绑定值（`fields.日志类型`）、子规则名与 description——名字以旧值开头时连带改名（如 `防人司_x_json_子规则` → `防火墙_x_json_子规则`）；手工 add 过日志类型、名字不含旧值的子规则只改值不改名
+2. **入口侧**：conditionMatch / redirect 路由条件（`original_log like '旧值'` 等引用串与 redirect 精确值）、properties 的日志类型 sample 与解析规则链 sample（随子规则名同步）
+3. **不动的部分**：original_log 等真实日志内容样本（日志内容不是引用）、入口规则 `日志类型: %{特征字段}` 引用型映射、其余日志类型的全部出现点、非命中子规则的一切
+
+输入未含引用旧值的入口规则时如实提示（白板阶段入口规则是独立文件，对其单独再跑一次本命令即可）。
+
+### 改值守卫链（任一命中整单拒绝，一行不写）
+
+1. **输入校验**：数据为空 / 旧值或新值为空 / 新旧相同 / 新值为 `%{...}` 引用（路由键必须固定值）→ `invalid_input`
+2. **旧值存在校验**：旧值不存在于任何子规则 → `field_not_found`（附现有日志类型清单）
+3. **路由键唯一校验**：新值已是其他子规则的日志类型 → `field_conflict`（路由键不可重名）
 
 ## 约束与边界
 

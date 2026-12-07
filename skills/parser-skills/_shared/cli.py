@@ -1,12 +1,13 @@
 """field-adjust 子命令 CLI 骨架（文件契约 main() 的单一事实源）。
 
-五个子命令脚本 main() 的同形部分收口于此：公共参数追加（--input /
+六个子命令脚本 main() 的同形部分收口于此：公共参数追加（--input /
 --output / --target / --group / --no-export）、配置加载与 ConfigIOError
 报告、target 逗号解析与空名单拒绝（用户 2026-11-18 裁决：解析后空名单
 整单拒绝，不再静默全量）、守卫结果打印退出 1、write_result 落盘与
 成功 payload。各子命令通过 CliSpec 声明差异（prog / 描述 / 专属参数
-表 / 适配器 / 是否带 --group）；守卫链本体留在各子命令脚本，本模块
-不涉足领域规则。子模块脚本共用本模块，禁止复制。
+表 / 适配器 / 是否带 --group / 是否带 --target——改值按旧值全链寻址，
+两者均不需要）；守卫链本体留在各子命令脚本，本模块不涉足领域规则。
+子模块脚本共用本模块，禁止复制。
 """
 
 from __future__ import annotations
@@ -42,6 +43,7 @@ class CliSpec:
     arguments: Tuple[Argument, ...]
     execute: Execute
     with_group: bool = True
+    with_target: bool = True
 
 
 def parse_csv(value: Optional[str]) -> Optional[List[str]]:
@@ -67,10 +69,11 @@ def _build_parser(spec: CliSpec) -> argparse.ArgumentParser:
         "--output", "-o", default=None,
         help=f"修改后配置 JSON 输出路径（缺省 <输入名>{skill_report.DEFAULT_OUTPUT_SUFFIXES['modified']}）",
     )
-    parser.add_argument(
-        "--target", default=None,
-        help="目标子规则名（按 name 精确寻址），逗号分隔；缺省全部 entity",
-    )
+    if spec.with_target:
+        parser.add_argument(
+            "--target", default=None,
+            help="目标子规则名（按 name 精确寻址），逗号分隔；缺省全部 entity",
+        )
     if spec.with_group:
         parser.add_argument(
             "--group", default="all", choices=["all", "threat", "non-threat"],
@@ -100,10 +103,11 @@ def run_cli(spec: CliSpec, argv: Optional[List[str]] = None) -> int:
         )
         return 1
 
-    target_names = parse_csv(args.target)
+    raw_target = getattr(args, "target", None)
+    target_names = parse_csv(raw_target)
     # 提供了 --target 但解析后为空（全分隔符/空白/空字符串，如脚本变量
     # 未赋值）→ 整单拒绝（用户 2026-11-18 裁决），不静默全量
-    if args.target is not None and not target_names:
+    if raw_target is not None and not target_names:
         print(
             json.dumps(
                 {
