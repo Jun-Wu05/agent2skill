@@ -2,7 +2,7 @@
 
 field-mapping 技能的阶段②脚本（收口）：宿主 agent 读取阶段①
 （mapping_candidates.py）产出的候选单后，为每个待映射字段判定标准字段
-（mappings.json，两列精简契约）并可为每条子规则判定事件名称（21 分类
+（mappings.json，两列精简契约）并可为每条子规则判定事件名称（22 分类
 名单内）。本脚本做确定性收口——sanitize（裁剪臆造/回填遗漏/黑名单与
 候选外降级）、枚举字段短路合并（自动判定优先）、一对一占用裁决（既有
 映射恒赢 → 精确命中 → 相似度 → 原行序）、写回、事件标注（级别查表
@@ -18,7 +18,7 @@ CLI 用法:
 
 mappings.json 契约（宿主 agent 语义层）:
     {"mappings": [{"field": "<原始字段名>", "standard": "<中文系统属性名>|未匹配"}],
-     "events":   [{"rule_name": "<子规则名>", "event_name": "<21 分类名>"}]}
+     "events":   [{"rule_name": "<子规则名>", "event_name": "<22 分类名>"}]}
     （裸数组视为纯 mappings，无 events）
 
 输出:

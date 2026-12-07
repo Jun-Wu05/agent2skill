@@ -100,7 +100,7 @@ python <parser-skills>/field-adjust/scripts/add_fields.py \
 
 手动添加【事件名称】时执行确定性守卫（分类表单一事实源：`_shared/event_binding.py`）：
 
-- 值必须是 **21 个合法分类名**之一——威胁组（事件级别=提醒）：网络攻击、病毒检测、邮件告警、终端告警、蜜罐告警、其他告警；非威胁组（事件级别=信息）：登录事件、审计事件、会话操作、进程操作、用户操作、资源监控、邮件操作、dns查询、dns响应、数据库操作、ssh连接、认证事件、telnet连接、网络连接、web访问
+- 值必须是 **22 个合法分类名**之一——威胁组（事件级别=提醒）：网络攻击、病毒检测、邮件告警、终端告警、蜜罐告警、其他告警；非威胁组（事件级别=信息）：登录事件、审计事件、会话操作、进程操作、用户操作、资源监控、邮件操作、dns查询、dns响应、数据库操作、ssh连接、认证事件、telnet连接、网络连接、web访问、其他日志
 - 不支持引用型值（`%{...}`）；非法值返回 `invalid_event_name`
 - 添加【事件名称】后**自动联动写入**绑定的【事件级别】（同目标范围），事件名称/事件级别条目带标准元数据（`field=event_name/event_level`、`entity=事件`、`sim=true`、`core=false`、EQUAL mappings + value）
 - 【事件级别】已存在时返回 `event_level_conflict`，需先删除两个字段再重新添加
@@ -231,7 +231,7 @@ per-entity 自适应：子规则字段集互不相同（映射表展示的是并
 1. **输入校验**：数据为空 / 字段列表为空 → `invalid_input`
 2. **寻址校验**：`--target` 未知名 → `rule_name_not_found`（附可用子规则提示）；`--group` 分组时配置内无任何【事件名称】标注 → `event_annotation_required`，组内无匹配 → `rule_name_not_found`
 3. **保留字段拦截**：`original_log` / `rule_name_list` / `日志类型` → `reserved_field_rejected`（original_log 是原始日志审计锚点，运行时被覆盖会断审计链）；字段列表混合保留字段时整单拒绝
-4. **事件绑定字段拦截**：【事件名称】或【事件级别】→ `invalid_event_name`（解码会破坏 21 分类绑定，事件字段请走添加字段）
+4. **事件绑定字段拦截**：【事件名称】或【事件级别】→ `invalid_event_name`（解码会破坏 22 分类绑定，事件字段请走添加字段）
 5. **全缺字段校验**：所有目标子规则都缺某个要解码的字段 → `field_not_found`，消息只点名真正缺失的字段并附全部子规则字段并集预览（前 30 个）
 
 ## 正则提取（regex-extract 子命令）
@@ -276,7 +276,7 @@ per-entity 自适应：缺被提取字段的子规则**跳过并按名报告**�
 1. **输入校验**：数据为空 / 未指定被提取字段或正则 → `invalid_input`；正则无法编译 → `invalid_pattern`
 2. **寻址校验**：`--target` 未知名 → `rule_name_not_found`（附可用子规则提示）；`--group` 分组时配置内无任何【事件名称】标注 → `event_annotation_required`，组内无匹配 → `rule_name_not_found`
 3. **新增字段名保留字段拦截**：新增字段名（含缺省命名基准 = 关键词或源字段尾段）为 `original_log` / `rule_name_list` / `日志类型` → `reserved_field_rejected`。**只拦新增字段名**——被提取字段不受限，original_log 是「原始日志里的 X」主用例
-4. **新增字段名事件字段拦截**：新增字段名为【事件名称】或【事件级别】→ `invalid_event_name`（提取值无 21 分类保证，事件字段请走添加字段）
+4. **新增字段名事件字段拦截**：新增字段名为【事件名称】或【事件级别】→ `invalid_event_name`（提取值无 22 分类保证，事件字段请走添加字段）
 5. **样本全匹配校验**：任一有样本的目标子规则无法全匹配 → `pattern_mismatch` 整体拒绝（正则是全域输入，静默写入即静默失败）
 6. **新字段名冲突**：显式指定的新字段名在任一目标子规则已存在 → `field_conflict`（请先删除或更换名称；自动命名的 new 前缀会自行消解冲突）
 

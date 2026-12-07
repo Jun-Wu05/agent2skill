@@ -334,7 +334,7 @@ def extract_field_guarded(
        写入的子规则上模拟消解，基准名撞保留字段但会加 new 前缀消解
        时不误拦）；
     4. 新增字段名为【事件名称】/【事件级别】→ invalid_event_name
-       （提取值无 21 分类保证，事件字段请走添加字段）。
+       （提取值无 22 分类保证，事件字段请走添加字段）。
     """
     error = _validate_extract_args(data, source_field, pattern)
     if error is not None:
@@ -379,7 +379,7 @@ def extract_field_guarded(
             "code": "invalid_event_name",
             "message": (
                 f"新增字段名 '{candidate_name}' 为事件绑定字段，"
-                "提取值无 21 分类保证，会破坏事件名称/事件级别绑定；"
+                "提取值无 22 分类保证，会破坏事件名称/事件级别绑定；"
                 "事件字段请通过添加字段设置（自动按绑定关系联动写入）"
             ),
         }
