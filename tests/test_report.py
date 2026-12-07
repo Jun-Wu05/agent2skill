@@ -1,7 +1,7 @@
-"""default_output_path 缺省产物命名帮手（report.py 收口 #18）。
+"""缺省产物命名与 --output 缺省选择帮手（report.py 收口 #18/#19）。
 
-单一事实源：DEFAULT_OUTPUT_SUFFIXES 总表 + default_output_path 拼装。
-既有产物名一字不变；未知语义键拒绝。
+单一事实源：DEFAULT_OUTPUT_SUFFIXES 总表 + default_output_path 拼装 +
+resolve_output 显式值优先选择。既有产物名一字不变；未知语义键拒绝。
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ import pytest  # noqa: E402
 from _shared.report import (  # noqa: E402
     DEFAULT_OUTPUT_SUFFIXES,
     default_output_path,
+    resolve_output,
 )
 
 
@@ -52,6 +53,38 @@ class TestDefaultOutputPath:
             "threat_worklist", "threatfilled",
         }
         assert expected == set(DEFAULT_OUTPUT_SUFFIXES)
+
+
+class TestResolveOutput:
+    def test_explicit_wins(self):
+        # 用户传了 --output → 原样用之，不查总表
+        path = resolve_output("out/自定义.json", Path("in/a.json"), "modified")
+        assert path == Path("out/自定义.json")
+
+    def test_none_falls_back_to_catalog(self):
+        path = resolve_output(None, Path("in/天擎.json"), "classified")
+        assert path == Path("in/天擎_classified.json")
+
+    def test_empty_string_falls_back(self):
+        # 判断口径与既有三元一致：空串不算显式（if args.output 的 truthy 语义）
+        path = resolve_output("", Path("in/a.json"), "stats")
+        assert path == Path("in/a_stats.json")
+
+    def test_base_passthrough(self):
+        # mapping_finalize 白板路径：基名由脚本算好传入（剥 _subrules）
+        path = resolve_output(
+            None, Path("out/天擎_subrules.json"), "mapped_subrules", base="天擎"
+        )
+        assert path == Path("out/天擎_mapped_subrules.json")
+
+    def test_unknown_kind_rejected_on_fallback(self):
+        with pytest.raises(ValueError):
+            resolve_output(None, Path("x.json"), "no_such_kind")
+
+    def test_explicit_short_circuits_kind(self):
+        # 显式值优先：kind 不参与求值（与既有三元短路语义一致）
+        path = resolve_output("out/自定义.json", Path("x.json"), "no_such_kind")
+        assert path == Path("out/自定义.json")
 
 
 class TestHelpTextFromCatalog:

@@ -66,6 +66,24 @@ def default_output_path(
     return Path(input_path).with_name(base_stem + suffix)
 
 
+def resolve_output(
+    explicit: str | Path | None,
+    input_path: str | Path,
+    kind: str,
+    *,
+    base: str | None = None,
+) -> Path:
+    """--output 显式值优先，否则按总表拼缺省产物路径。
+
+    explicit 非空（用户传了 --output / --subrules-output / --entry-output
+    等显式产物参数）→ 原样用之，kind 不参与求值；否则等价
+    default_output_path(input_path, kind, base=base)。判断口径为 truthy
+    （空串不算显式），与收口前的三元形状逐点一致。
+    """
+    if explicit:
+        return Path(explicit)
+    return default_output_path(input_path, kind, base=base)
+
 
 def print_error(code: str, message: str) -> int:
     """打印稳定错误码 JSON 到 stdout，返回失败退出码 1。"""

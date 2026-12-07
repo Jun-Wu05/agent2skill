@@ -118,11 +118,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _print_error(exc.code, exc.message)
 
     input_path = Path(args.input)
-    output = (
-        Path(args.output)
-        if args.output
-        else skill_report.default_output_path(input_path, "enum_values")
-    )
+    output = skill_report.resolve_output(args.output, input_path, "enum_values")
 
     report = build_enum_values(
         raw_log_lines=table["raw_log_lines"],

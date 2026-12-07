@@ -283,15 +283,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _print_error(exc.code, exc.message)
 
     input_path = Path(args.input)
-    output = (
-        Path(args.output)
-        if args.output
-        else skill_report.default_output_path(input_path, "classified")
-    )
-    subrules_output = (
-        Path(args.subrules_output)
-        if args.subrules_output
-        else skill_report.default_output_path(input_path, "subrules")
+    output = skill_report.resolve_output(args.output, input_path, "classified")
+    subrules_output = skill_report.resolve_output(
+        args.subrules_output, input_path, "subrules"
     )
 
     raw_lines = table["raw_log_lines"]

@@ -301,11 +301,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         rules = collect_config_rules(entities)
         profiles = build_config_profiles(rules)
 
-    output = (
-        Path(args.output)
-        if args.output
-        else skill_report.default_output_path(input_path, "candidates")
-    )
+    output = skill_report.resolve_output(args.output, input_path, "candidates")
 
     if not rules:
         # 全映射跳过守卫：全部已映射或属排除索引 → 成功跳过（空候选单，既有映射保留）
