@@ -126,11 +126,7 @@ def run_cli(spec: CliSpec, argv: Optional[List[str]] = None) -> int:
         return 1
 
     input_path = Path(args.input)
-    output = (
-        Path(args.output)
-        if args.output
-        else skill_report.default_output_path(input_path, "modified")
-    )
+    output = skill_report.resolve_output(args.output, input_path, "modified")
     written = skill_report.write_result(
         result["data"], output, make_export=not args.no_export
     )

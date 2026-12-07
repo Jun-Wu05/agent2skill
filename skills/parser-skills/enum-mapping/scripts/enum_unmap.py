@@ -161,11 +161,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
 
     input_path = Path(args.input)
-    output = (
-        Path(args.output)
-        if args.output
-        else skill_report.default_output_path(input_path, "enumunmapped")
-    )
+    output = skill_report.resolve_output(args.output, input_path, "enumunmapped")
     written = skill_report.write_result(
         updated, output, kind="enummapping_config", make_export=not args.no_export
     )

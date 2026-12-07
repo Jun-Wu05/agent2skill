@@ -242,11 +242,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         message += f"；解绑固定值绑定 {unbound} 处"
 
     input_path = Path(args.input)
-    output = (
-        Path(args.output)
-        if args.output
-        else skill_report.default_output_path(input_path, "enumfilled")
-    )
+    output = skill_report.resolve_output(args.output, input_path, "enumfilled")
     written = skill_report.write_result(
         updated, output, kind="enummapping_config", make_export=not args.no_export
     )

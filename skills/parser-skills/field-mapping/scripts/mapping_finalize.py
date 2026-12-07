@@ -261,19 +261,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
 
         base = _base_stem(input_path)
-        mapped_output = (
-            Path(args.output)
-            if args.output
-            else skill_report.default_output_path(
-                input_path, "mapped_subrules", base=base
-            )
+        mapped_output = skill_report.resolve_output(
+            args.output, input_path, "mapped_subrules", base=base
         )
-        entry_output = (
-            Path(args.entry_output)
-            if args.entry_output
-            else skill_report.default_output_path(
-                input_path, "entry_rules", base=base
-            )
+        entry_output = skill_report.resolve_output(
+            args.entry_output, input_path, "entry_rules", base=base
         )
         written = skill_report.write_result(
             mapped, mapped_output, make_export=not args.no_export,
@@ -314,10 +306,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     else:
         updated = apply_decisions_to_config(entities, decisions, catalog)
         base = input_path.stem
-        output = (
-            Path(args.output)
-            if args.output
-            else skill_report.default_output_path(input_path, "mapped_config", base=base)
+        output = skill_report.resolve_output(
+            args.output, input_path, "mapped_config", base=base
         )
         written = skill_report.write_result(
             updated, output, make_export=not args.no_export,

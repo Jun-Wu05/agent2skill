@@ -242,11 +242,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _print_error(exc.code, exc.message)
 
     input_path = Path(args.input)
-    output = (
-        Path(args.output)
-        if args.output
-        else skill_report.default_output_path(input_path, "stats")
-    )
+    output = skill_report.resolve_output(args.output, input_path, "stats")
 
     report = build_stats_report(
         logs_str="\n".join(table["raw_log_lines"]),
