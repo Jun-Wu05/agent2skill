@@ -42,6 +42,8 @@ _MAX_DESCRIPTION_LENGTH = 200
 
 _ASCII_WORD_RE = re.compile(r"[a-zA-Z][a-zA-Z0-9_]*")
 _CJK_RANGE = ("\u4e00", "\u9fff")
+#: expansion 输出的归一化切分（连字符/空格/下划线），配合小写保证两端 token 对称。
+_EXPANSION_SPLIT_RE = re.compile(r"[\s\-_]+")
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,7 +83,13 @@ def split_field_tokens(field_name: str) -> list[str]:
 
 
 def expand_field_name(field_name: str, synonyms: Mapping[str, Mapping]) -> str:
-    """按同义词表把缩写 token 展开为全称（token 级查 en，整名复合 key 回退）。"""
+    """按同义词表把缩写 token 展开为全称（token 级查 en，整名复合 key 回退）。
+
+    输出统一归一化：全小写、按连字符/空格/下划线拆 token。同义词表 en 值
+    存在 ``User-Agent`` 这类 HTTP 头风格形态，camelCase token 也带原始大小写，
+    不归一会令查询端与索引端 token 集不对称（如 userAgent 端 ``Agent`` 对
+    http_ua 端 ``agent`` 不重叠），词法重叠信号失效。
+    """
     tokens = split_field_tokens(field_name)
     expanded = []
     for token in tokens:
@@ -90,7 +98,12 @@ def expand_field_name(field_name: str, synonyms: Mapping[str, Mapping]) -> str:
     full_entry = synonyms.get("_".join(tokens).lower())
     if full_entry and full_entry.get("en"):
         expanded.append(full_entry["en"])
-    return " ".join(expanded)
+    normalized: list[str] = []
+    for piece in expanded:
+        normalized.extend(
+            part.lower() for part in _EXPANSION_SPLIT_RE.split(str(piece)) if part
+        )
+    return " ".join(normalized)
 
 
 def generate_field_tags(

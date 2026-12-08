@@ -109,19 +109,20 @@ class EvalGateTest(unittest.TestCase):
         )
 
     def test_known_case_useragent(self) -> None:
-        """已知失败用例存档：userAgent 的正解当前不在 Top-10（WS1 修复目标）。
+        """userAgent 实证修复存档：正解「HTTP用户代理」须进 Top-10（WS1 步骤①）。
 
-        WS1 合入后本用例应翻绿并保持——它锁定的是用户实证过的失败模式，
+        修复前正解被 user_* 家族压出 Top-30（expansion 输出不归一，见票 #25）；
+        WS1 归一化后翻转本用例为断言命中，锁定这条用户实证过的案例不回归。
         不受抽样口径影响。
         """
         retriever = er.CandidateRetriever(self.catalog)
         candidates = retriever.retrieve("userAgent", 10)
         names = [c.name for c in candidates]
         rank = er._rank_of(candidates, "HTTP用户代理")
-        self.assertNotIn(
-            "HTTP用户代理", names, msg="userAgent 已进 Top-10：请把本用例改为断言命中"
+        self.assertIn(
+            "HTTP用户代理", names, msg="userAgent 正解掉出 Top-10（WS1 修复回归）"
         )
-        self.assertIsNone(rank)
+        self.assertIsNotNone(rank)
 
 
 if __name__ == "__main__":
