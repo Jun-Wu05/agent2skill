@@ -44,6 +44,13 @@ INTERMEDIATE_KINDS: frozenset[str] = frozenset(
     {"stats", "candidates", "subrules", "mapped_subrules", "entry_rules"}
 )
 
+# 固定语义名产物：缺省名与输入文件名解耦 = 语义名 + 时间戳（最终产物，
+# 落输入同目录）。classified 纯分类场景不采集厂商/产品（用户裁决
+# 2026-12-07），故无前缀、不再携带源文件名。
+FIXED_OUTPUT_NAMES: dict[str, str] = {
+    "classified": "日志类型分类_{timestamp}.json",
+}
+
 # 缺省产物后缀总表：语义键 → 文件名后缀（含 .json）。
 # 各脚本缺省产物路径与 argparse help 文本一律从这张表取值，
 # 改名只改此处一行（对齐 DOWNLOAD_NAME_TEMPLATES 的收口先例）。
@@ -54,7 +61,6 @@ DEFAULT_OUTPUT_SUFFIXES: dict[str, str] = {
     "mapped_subrules": "_子规则_映射后.json", # field-mapping 收口（白板路径，中间产物）
     "entry_rules": "_入口规则.json",          # field-mapping 收口（入口规则，中间产物）
     "mapped_config": "_映射后配置.json",      # field-mapping 收口（配置路径）
-    "classified": "_日志类型分类.json",       # log-classification 收口（最终产物）
     "subrules": "_白板子规则.json",           # log-classification 收口（白板子规则，中间产物）
     "stats": "_特征统计.json",                # log-classification 统计（中间产物）
     "enum_values": "_枚举值.json",            # enum-mapping 提取
@@ -70,11 +76,17 @@ def default_output_path(
 ) -> Path:
     """按语义键拼装缺省产物路径。
 
-    最终产物：``<输入同目录>/<基名><后缀>``；中间产物（``INTERMEDIATE_KINDS``）：
-    ``<系统临时目录>/<基名><后缀>``。kind 从 DEFAULT_OUTPUT_SUFFIXES 取后缀，
-    未知键抛 ValueError；base 缺省取输入文件 stem（含内部点号），脚本可传
-    自己算好的基名（如 mapping_finalize 白板路径剥掉 _白板子规则 后的基名）。
+    固定语义名产物（``FIXED_OUTPUT_NAMES``）：``<输入同目录>/<语义名>_<时间戳>``；
+    其余最终产物：``<输入同目录>/<基名><后缀>``；中间产物
+    （``INTERMEDIATE_KINDS``）：``<系统临时目录>/<基名><后缀>``。
+    kind 未知时抛 ValueError；base 缺省取输入文件 stem（含内部点号），
+    脚本可传自己算好的基名（如 mapping_finalize 白板路径剥掉
+    _白板子规则 后的基名）。
     """
+    fixed = FIXED_OUTPUT_NAMES.get(kind)
+    if fixed is not None:
+        timestamp = datetime.now().strftime(_TIMESTAMP_FORMAT)
+        return Path(input_path).parent / fixed.format(timestamp=timestamp)
     suffix = DEFAULT_OUTPUT_SUFFIXES.get(kind)
     if suffix is None:
         raise ValueError(f"不支持的缺省产物类型: {kind}")

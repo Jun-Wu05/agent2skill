@@ -1,12 +1,14 @@
 """缺省产物命名与 --output 缺省选择帮手（report.py 收口 #18/#19 + v0.15.0 分级）。
 
-单一事实源：DEFAULT_OUTPUT_SUFFIXES 总表 + default_output_path 拼装 +
-resolve_output 显式值优先选择。最终产物落输入同目录、中文名；中间产物
-（INTERMEDIATE_KINDS）缺省写系统临时目录。导出名支持厂商+产品前缀。
+单一事实源：DEFAULT_OUTPUT_SUFFIXES 总表 + FIXED_OUTPUT_NAMES 固定语义名 +
+default_output_path 拼装 + resolve_output 显式值优先选择。最终产物落输入
+同目录、中文名；中间产物（INTERMEDIATE_KINDS）缺省写系统临时目录；
+classified 与源文件名解耦（语义名+时间戳）。导出名支持厂商+产品前缀。
 """
 
 from __future__ import annotations
 
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -21,6 +23,7 @@ import pytest  # noqa: E402
 
 from _shared.report import (  # noqa: E402
     DEFAULT_OUTPUT_SUFFIXES,
+    FIXED_OUTPUT_NAMES,
     INTERMEDIATE_KINDS,
     default_output_path,
     download_filename,
@@ -30,10 +33,11 @@ from _shared.report import (  # noqa: E402
 
 
 class TestDefaultOutputPath:
-    def test_normal_stem(self):
-        # classified 是最终产物：输入同目录 + 中文名
+    def test_classified_fixed_semantic_name(self):
+        # classified：固定语义名 + 时间戳，与源文件名解耦，落输入同目录
         path = default_output_path(Path("testdata/天擎.json"), "classified")
-        assert path == Path("testdata/天擎_日志类型分类.json")
+        assert path.parent == Path("testdata")
+        assert re.fullmatch(r"日志类型分类_\d{8}_\d{4}\.json", path.name)
 
     def test_stem_keeps_inner_dots(self):
         # stem 含点号原样保留：sample_config.base64 → sample_config.base64_修改后
@@ -56,7 +60,7 @@ class TestDefaultOutputPath:
             assert path.parent == Path(tempfile.gettempdir())
 
     def test_final_kinds_stay_in_input_dir(self):
-        for kind in ("classified", "modified", "adjusted", "mapped_config"):
+        for kind in ("modified", "adjusted", "mapped_config"):
             path = default_output_path(Path("in/a.json"), kind, base="a")
             assert path.parent == Path("in")
 
@@ -71,7 +75,7 @@ class TestDefaultOutputPath:
             "stats", "enum_values", "enumfilled", "enumunmapped",
             "threat_worklist", "threatfilled",
         }
-        assert expected == set(DEFAULT_OUTPUT_SUFFIXES)
+        assert expected == set(DEFAULT_OUTPUT_SUFFIXES) | set(FIXED_OUTPUT_NAMES)
 
 
 class TestResolveOutput:
@@ -88,7 +92,8 @@ class TestResolveOutput:
 
     def test_none_falls_back_to_catalog(self):
         path = resolve_output(None, Path("in/天擎.json"), "classified")
-        assert path == Path("in/天擎_日志类型分类.json")
+        assert path.parent == Path("in")
+        assert re.fullmatch(r"日志类型分类_\d{8}_\d{4}\.json", path.name)
 
     def test_empty_string_falls_back(self):
         # 判断口径与既有三元一致：空串不算显式（if args.output 的 truthy 语义）

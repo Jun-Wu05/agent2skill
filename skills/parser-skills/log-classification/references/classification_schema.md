@@ -26,7 +26,7 @@
 
 裸数组形态同样接受。`logtype` 必须严格等于 stats 中的特征值（臆造被裁剪、遗漏被回填，结果记入分类结果的 `sanitized` 字段）。
 
-## classified（阶段②产物，`<输入名>_日志类型分类.json`，最终产物：输入同目录）
+## classified（阶段②产物，`日志类型分类_YYYYMMDD_HHMM.json`，最终产物：输入同目录；固定语义名，不携带源文件名）
 
 平台兼容 schema：
 
@@ -55,4 +55,4 @@ mapping entities 数组，每特征值一条白板子规则：
 - `normalize`：json → 按 real_samples 展开（dict 展开 1 层 parent.child + original_log，字母序）；kv → 该类型日志行的字段名并集（字母序，result 空）+ 末尾日志类型条目
 - `sample` = real_samples；`id`/`createtime`/`lasttime` 每次生成新值
 
-Base64 导出（`白板子规则_YYYYMMDD_HHMM.txt`，最终产物，输入同目录）= 该数组的紧凑 JSON → UTF-8 → Base64，与子规则 JSON 内容等同。
+Base64 导出（`白板子规则_YYYYMMDD_HHMM.txt`，中间产物，系统临时目录）= 该数组的紧凑 JSON → UTF-8 → Base64，与子规则 JSON 内容等同。

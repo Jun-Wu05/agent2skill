@@ -86,13 +86,13 @@ python <parser-skills>/log-classification/scripts/classify_finalize.py \
   --input <日志表.xlsx> --stats <输入名>_特征统计.json --labels labels.json
 ```
 
-产出（分类结果与 Base64 为最终产物，落输入同目录；白板子规则 JSON 为中间产物，缺省写系统临时目录）：
+产出（分类结果为最终产物，落输入同目录；白板子规则 JSON 与 Base64 整族为中间产物，缺省写系统临时目录）：
 
 | 产物 | 文件 | 用途 |
 |---|---|---|
-| 分类结果 | `<输入名>_日志类型分类.json` | 平台兼容 schema，含每类型计数/样本/覆盖率（最终产物） |
+| 分类结果 | `日志类型分类_YYYYMMDD_HHMM.json` | 平台兼容 schema，含每类型计数/样本/覆盖率（最终产物；固定语义名，不携带源文件名） |
 | 白板子规则 | `<输入名>_白板子规则.json` | 每特征值一条无映射子规则，field-mapping 的输入（中间产物） |
-| Base64 导出 | `白板子规则_YYYYMMDD_HHMM.txt` | 平台可导入（`--no-export` 跳过，最终产物） |
+| Base64 导出 | `白板子规则_YYYYMMDD_HHMM.txt` | 与白板子规则 JSON 内容等同（中间产物，临时目录） |
 
 **完成判据**：stdout `status: success`，`sanitized` 无意外项（有的话回第 4 步补标注重跑）。
 
