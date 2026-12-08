@@ -11,10 +11,12 @@
 4. 字符层——紧凑名与中文系统属性名的字符相似度（2-gram Dice），作为词法
    零重叠时的兜底。
 
-排序键：精确层优先 → 英文 token 重叠数降序 → Jaccard 降序 → 字符相似降序 →
-名称字典序；字符相似只作兜底排序信号，不与 Jaccard 混比（避免短字段靠前缀
-相似压过语义正确项）。低于阈值（0.15）的词法/字符候选丢弃。映射目标黑名单
-字段在候选阶段即被排除，任何层都不出现。
+排序键：精确层优先 → 英文 token 重叠数降序 → 相似度分（max(Jaccard, 字符
+相似)）降序 → 名称字典序。同重叠数的并列裁决用相似度分而非单独 Jaccard——
+按 Jaccard 裁决会压掉字符最像查询的候选（票 #25 步骤③ 考试卷标定结论：
+把 Jaccard 混入主键的加权融合与词根家族 cap 均无增益，详见票面）。低于阈值
+（0.15，2-gram Dice 量纲）的词法/字符候选丢弃。映射目标黑名单字段在候选
+阶段即被排除，任何层都不出现。
 """
 
 from __future__ import annotations
@@ -219,8 +221,11 @@ class CandidateRetriever:
                 if alias and alias not in self._alias_to_key:
                     self._alias_to_key[alias] = key
         self._record_tokens: dict[int, set[str]] = {}
+        self._record_expanded: dict[int, set[str]] = {}
         for position, field in enumerate(self._records):
-            tokens = set(expand_field_name(field.field_name, self._synonyms).split())
+            expanded = set(expand_field_name(field.field_name, self._synonyms).split())
+            self._record_expanded[position] = expanded
+            tokens = set(expanded)
             tokens.update(generate_field_tags(field.field_name, self._tag_rules))
             tokens.update(
                 alias
@@ -280,20 +285,18 @@ class CandidateRetriever:
             if sim >= LEXICAL_SIMILARITY_THRESHOLD:
                 scored[position] = {"score": sim, "by_stripped": "", "tier": 1}
 
-        # 重排：精确层优先 → 英文 token 重叠降序 → Jaccard 降序 → 字符相似降序 → 名称字典序
-        reranked: list[tuple[int, int, float, float, str, int]] = []
+        # 重排：精确层优先 → 英文 token 重叠降序 → 相似度分降序 → 名称字典序。
+        # 并列裁决用相似度分 max(Jaccard, 字符相似)——考试卷标定（票 #25
+        # 步骤③）：按 Jaccard 单独裁决会压掉字符最像查询的候选；把 Jaccard
+        # 混入主键的加权融合与词根家族 cap 均被考试卷否定（详见票面标定记录）。
+        reranked: list[tuple[int, int, float, str, int]] = []
         for position, info in scored.items():
             field = self._records[position]
-            overlap = len(
-                query_expanded
-                & set(expand_field_name(field.field_name, self._synonyms).split())
-            )
-            jaccard = _jaccard(query_tokens, self._record_tokens[position])
+            overlap = len(query_expanded & self._record_expanded[position])
             reranked.append(
                 (
                     info["tier"],
                     -overlap,
-                    -jaccard,
                     -info["score"],
                     field.system_property_name,
                     position,
@@ -302,7 +305,7 @@ class CandidateRetriever:
         reranked.sort()
 
         candidates: list[Candidate] = []
-        for _, _, _, _, _, position in reranked[: max(top_k, 0)]:
+        for _, _, _, _, position in reranked[: max(top_k, 0)]:
             field = self._records[position]
             info = scored[position]
             enum_whitelist = (
