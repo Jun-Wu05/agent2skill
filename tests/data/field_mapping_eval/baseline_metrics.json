@@ -1,0 +1,59 @@
+{
+  "top_k": 10,
+  "gate": {
+    "seed": 20261208,
+    "pool_size": 1646,
+    "sample_size": 80,
+    "catalog_sample_size": 20,
+    "unambiguous": {
+      "p_at_k": 0.5082,
+      "mrr": 0.355
+    },
+    "ambiguous": {
+      "p_at_k": 0.2727,
+      "mrr": 0.1854
+    },
+    "catalog_self": {
+      "sample_rank1_rate": 1.0
+    },
+    "lookup_self_failures": []
+  },
+  "full": {
+    "coverage": {
+      "pair_count": 6982,
+      "drifted_pairs": 814,
+      "drifted_ratio": 0.1166,
+      "note": "答案在当前目录解析不到的映射对不计分（目录代差，单独报数）"
+    },
+    "unambiguous": {
+      "queries": 1300,
+      "p1": 0.2977,
+      "p_at_k": 0.5285,
+      "mrr": 0.3669,
+      "buckets": {
+        "rank_1": 387,
+        "rank_2_3": 149,
+        "rank_4_10": 151,
+        "miss": 613
+      }
+    },
+    "ambiguous": {
+      "queries": 576,
+      "p1": 0.0833,
+      "p_at_k": 0.2274,
+      "mrr": 0.1288,
+      "buckets": {
+        "rank_1": 48,
+        "rank_2_3": 44,
+        "rank_4_10": 39,
+        "miss": 445
+      }
+    },
+    "catalog_self": {
+      "fields": 621,
+      "rank1": 620,
+      "rank1_rate": 0.9984
+    },
+    "catalog_self_failure_count": 1
+  }
+}
