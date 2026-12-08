@@ -153,6 +153,13 @@ class SyntheticCatalogTest(unittest.TestCase):
         catalog = _catalog([_field("无关字段", "unrelated_thing")])
         self.assertEqual(retrieve_candidates("zzz", catalog), [])
 
+    def test_char_layer_recalls_typo(self):
+        # 字符层兜底：拼写差一个字母的查询仍须召回（2-gram Dice 下近满分）
+        catalog = _catalog([_field("源地址", "src_address")])
+        candidates = retrieve_candidates("src_adress", catalog)
+        self.assertEqual([c.name for c in candidates], ["源地址"])
+        self.assertFalse(candidates[0].exact)
+
     def test_empty_query_returns_empty(self):
         catalog = _catalog([_field("源地址", "src_ip")])
         self.assertEqual(retrieve_candidates("", catalog), [])

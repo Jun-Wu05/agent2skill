@@ -8,7 +8,8 @@
    标签 / 精确查找），弥补中文查询进不了英文展开链的缺口；
 3. 词法层——查询端（英文缩写展开 + 中文别名 + 标签）与索引端（展开英文名 +
    标签 + 系统属性名内的中文别名 + 描述关键词）求 Jaccard 重叠；
-4. 字符层——紧凑名与中文系统属性名的字符相似度，作为词法零重叠时的兜底。
+4. 字符层——紧凑名与中文系统属性名的字符相似度（2-gram Dice），作为词法
+   零重叠时的兜底。
 
 排序键：精确层优先 → 英文 token 重叠数降序 → Jaccard 降序 → 字符相似降序 →
 名称字典序；字符相似只作兜底排序信号，不与 Jaccard 混比（避免短字段靠前缀
@@ -20,7 +21,6 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from difflib import SequenceMatcher
 from typing import Mapping, Sequence
 
 from .standard_catalog import (
@@ -32,7 +32,14 @@ from .standard_catalog import (
 )
 
 #: 词法/字符候选的相似度下限，低于该值的候选丢弃（低于精确层的兜底信号）。
+#: 2-gram Dice 量纲，考试卷全量标定（B 卷在 0.15 达峰、C 卷进入平台；与旧
+#: difflib 阈值数值巧合相同，非沿用——票 #25 步骤② 标定结论）。
 LEXICAL_SIMILARITY_THRESHOLD = 0.15
+
+#: 字符相似度 n-gram 阶数：2-gram。3-gram 照搬长文本惯例，对 3–10 字符的
+#: 短字段名过于苛刻（考试卷实测 C 卷回退）；2-gram 对短名与 CJK 更宽容，
+#: B/C 两卷与速度全面占优。
+_CHAR_NGRAM_SIZE = 2
 
 #: 默认候选数上限。
 DEFAULT_TOP_K = 10
@@ -163,10 +170,22 @@ def _description_keywords(description: str) -> set[str]:
     return set(word.lower() for word in _ASCII_WORD_RE.findall(text))
 
 
-def _ratio(left: str, right: str) -> float:
-    if not left or not right:
+def _ngrams(text: str) -> set[str]:
+    """字符 n-gram 集合；短于 n 的串退化为整串单 gram。"""
+    if len(text) < _CHAR_NGRAM_SIZE:
+        return {text} if text else set()
+    return {
+        text[i : i + _CHAR_NGRAM_SIZE]
+        for i in range(len(text) - _CHAR_NGRAM_SIZE + 1)
+    }
+
+
+def _dice(left: str, right: str) -> float:
+    """字符 n-gram Dice 系数（替代 difflib.SequenceMatcher：快约 3.5 倍）。"""
+    grams_left, grams_right = _ngrams(left), _ngrams(right)
+    if not grams_left or not grams_right:
         return 0.0
-    return SequenceMatcher(None, left, right).ratio()
+    return 2 * len(grams_left & grams_right) / (len(grams_left) + len(grams_right))
 
 
 def _jaccard(left: set[str], right: set[str]) -> float:
@@ -254,8 +273,8 @@ class CandidateRetriever:
                 continue
             jaccard = _jaccard(query_tokens, self._record_tokens[position])
             char_sim = max(
-                _ratio(compact_query, compact_field_name(field.field_name)),
-                _ratio(field_name, field.system_property_name),
+                _dice(compact_query, compact_field_name(field.field_name)),
+                _dice(field_name, field.system_property_name),
             )
             sim = max(jaccard, char_sim)
             if sim >= LEXICAL_SIMILARITY_THRESHOLD:
