@@ -12,11 +12,11 @@
    零重叠时的兜底。
 
 排序键：精确层优先 → 英文 token 重叠数降序 → 相似度分（max(Jaccard, 字符
-相似)）降序 → 名称字典序。同重叠数的并列裁决用相似度分而非单独 Jaccard——
-按 Jaccard 裁决会压掉字符最像查询的候选（票 #25 步骤③ 考试卷标定结论：
-把 Jaccard 混入主键的加权融合与词根家族 cap 均无增益，详见票面）。低于阈值
-（0.15，2-gram Dice 量纲）的词法/字符候选丢弃。映射目标黑名单字段在候选
-阶段即被排除，任何层都不出现。
+相似)）降序 → 名称字典序——同重叠数的并列裁决用相似度分而非单独 Jaccard。
+各信号的标定结论与被否决的替代方案（加权融合、家族 cap、相对截断）见
+票 #25 评论区与 tests/data/field_mapping_eval/README.md。低于阈值（0.15，
+2-gram Dice 量纲）的词法/字符候选丢弃。映射目标黑名单字段在候选阶段即被
+排除，任何层都不出现。
 """
 
 from __future__ import annotations
@@ -285,10 +285,8 @@ class CandidateRetriever:
             if sim >= LEXICAL_SIMILARITY_THRESHOLD:
                 scored[position] = {"score": sim, "by_stripped": "", "tier": 1}
 
-        # 重排：精确层优先 → 英文 token 重叠降序 → 相似度分降序 → 名称字典序。
-        # 并列裁决用相似度分 max(Jaccard, 字符相似)——考试卷标定（票 #25
-        # 步骤③）：按 Jaccard 单独裁决会压掉字符最像查询的候选；把 Jaccard
-        # 混入主键的加权融合与词根家族 cap 均被考试卷否定（详见票面标定记录）。
+        # 重排：精确层优先 → token 重叠降序 → 相似度分（max(Jaccard, 字符
+        # 相似)）降序 → 名称字典序。标定依据见票 #25 步骤③ 收口。
         reranked: list[tuple[int, int, float, str, int]] = []
         for position, info in scored.items():
             field = self._records[position]
