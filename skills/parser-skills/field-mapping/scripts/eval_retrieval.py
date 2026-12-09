@@ -50,9 +50,8 @@ from _shared.candidate_retrieval import (  # noqa: E402
 from _shared.report import print_error as _print_error
 
 #: 门禁抽样的缺省种子与样本量（确定性抽样，测试与基线共用）。
-#: 样本量 300：80 题时四个指标同时做 ≥ 断言，小样本噪声对真实改进的误杀率
-#: 过高（步骤② 实测：dice2 全量/300 题全面占优却在 80 题上被卡）；2-gram
-#: Dice 后单次检索 ~12ms，300 题门禁成本约 5s 可承受（票 #25 步骤②）。
+#: 样本量 300 的标定依据（80 题噪声误杀问题）见票 #25 步骤② 收口与
+#: tests/data/field_mapping_eval/README.md 门禁抽样口径节。
 DEFAULT_GATE_SEED = 20261208
 DEFAULT_GATE_SAMPLE = 300
 DEFAULT_CATALOG_SAMPLE = 20
