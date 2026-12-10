@@ -10,6 +10,9 @@
 - 每份配置为 mapping entities 的 JSON 数组（Base64 txt，经 load_entities 解码）；
 - 每个实体的 normalize[] 里 ``index``（原始字段）非空且 ``field``（标准字段英文别名）
   非空的条目为一条映射对；``field`` 为空的条目是故意留白，不进考试卷；
+- 每条映射对附带 ``values``：该条目 normalize[].result 预览值（去重、每值截断
+  64 字符、至多 10 个）——供评测端 ``build_value_priors`` 做值类型探测（WS2
+  值先验，票 #24）；探测只用值形态，截断不影响 IP/整数匹配；
 - 一词多义标记（ambiguous）按字段名在全量映射对中的答案集合计算：集合大小 >1
   即一词多义（检索层考题只用无歧义子集，上下文协同考题用一词多义子集）；
 - 答案能否在当前目录解析（resolvable）不在构建时判定——目录会演进，评测时
@@ -43,6 +46,25 @@ SOURCE_DIR = Path(
 OUTPUT_PATH = Path(__file__).resolve().parent / "annotations.jsonl"
 
 
+#: 每条映射对附带的预览值上限与单值截断长度（探测只用值形态，见模块 docstring）。
+_MAX_PAIR_VALUES = 10
+_MAX_VALUE_LENGTH = 64
+
+
+def _entry_values(entry: dict) -> list[str]:
+    """normalize 条目的 result 预览值：去重、截断、限量（保序确定性）。"""
+    values: list[str] = []
+    seen: set[str] = set()
+    for value in entry.get("result") or []:
+        text = str(value).strip()[:_MAX_VALUE_LENGTH]
+        if text and text not in seen:
+            seen.add(text)
+            values.append(text)
+        if len(values) >= _MAX_PAIR_VALUES:
+            break
+    return values
+
+
 def build_pairs(source_dir: Path) -> list[dict]:
     """扫描全部配置，产出按（来源, 子规则, 原始字段）稳定排序的映射对列表。"""
     pairs: list[dict] = []
@@ -61,17 +83,26 @@ def build_pairs(source_dir: Path) -> list[dict]:
                             "answer": answer,
                             "context": context,
                             "source": path.name,
+                            "values": _entry_values(entry),
                         }
                     )
     pairs.sort(key=lambda p: (p["source"], p["context"], p["field"], p["answer"]))
-    # 同键去重（同子规则同字段同答案只留一条）
+    # 同键去重（同子规则同字段同答案只留一条，预览值合并保序限量）
     deduped: list[dict] = []
-    seen: set[tuple] = set()
+    by_key: dict[tuple, dict] = {}
     for pair in pairs:
         key = (pair["source"], pair["context"], pair["field"], pair["answer"])
-        if key not in seen:
-            seen.add(key)
-            deduped.append(pair)
+        if key in by_key:
+            existing = by_key[key]
+            for value in pair["values"]:
+                if (
+                    value not in existing["values"]
+                    and len(existing["values"]) < _MAX_PAIR_VALUES
+                ):
+                    existing["values"].append(value)
+            continue
+        by_key[key] = pair
+        deduped.append(pair)
     return deduped
 
 

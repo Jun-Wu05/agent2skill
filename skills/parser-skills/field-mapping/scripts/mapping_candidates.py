@@ -36,7 +36,11 @@ if str(_SKILLS_ROOT) not in sys.path:
 
 from _shared import report as skill_report
 from _shared import standard_catalog
-from _shared.candidate_retrieval import DEFAULT_TOP_K, CandidateRetriever
+from _shared.candidate_retrieval import (
+    DEFAULT_TOP_K,
+    CandidateRetriever,
+    detect_value_prior,
+)
 from _shared.config_io import ConfigIOError, load_entities
 from _shared.log_extract import KvValueExtractor, extract_json_body, extract_json_value
 from _shared.log_input import LogInputError, load_log_table
@@ -231,11 +235,17 @@ def build_candidates_document(
     short_circuited = 0
     for field in field_order:
         short = standard_catalog.resolve_enum_field(field, catalog)
+        # 值先验（票 #24）：合并该字段全部画像的去重值 → 类型探测 → 传入
+        # 检索（detect_value_prior 无信号返回空集，等价于不启用）。
+        merged_values: List[str] = []
+        for profile in profiles.get(field, []):
+            merged_values.extend(profile["values"])
+        value_prior = detect_value_prior(merged_values) or None
         candidates: List[dict] = []
         if short is None:
             candidates = [
                 candidate.as_dict()
-                for candidate in retriever.retrieve(field, top_k)
+                for candidate in retriever.retrieve(field, top_k, value_prior)
             ]
         else:
             short_circuited += 1

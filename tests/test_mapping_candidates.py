@@ -349,6 +349,46 @@ class DocumentTest(unittest.TestCase):
             ),
         )
 
+    def test_value_prior_wiring_from_profiles(self):
+        """WS2 接线：值画像探测先验并传入检索（数值样本 → 整型候选提前）。
+
+        标定存档案例：client_port 样本值为数字 → detect_value_prior 给数值
+        先验 → 开单候选里「源端口」回榜；无值（空样本）时不开先验。
+        """
+        document, _ = self._document(
+            [
+                _subrule(
+                    "a_子规则",
+                    normalize=[norm_entry("client_port")],
+                    sample='{"client_port": 8080}',
+                )
+            ]
+        )
+        names = [c["name"] for c in document["fields"][0]["candidates"]]
+        self.assertIn("源端口", names)
+
+    def test_no_values_no_prior(self):
+        # 空样本 → 无画像 → 无先验：候选与名字-only 检索一致
+        catalog = standard_catalog.load_catalog()
+        entities = [
+            _subrule(
+                "a_子规则",
+                normalize=[norm_entry("client_port")],
+                sample="",
+            )
+        ]
+        rules = mc.collect_subrule_rules(entities)
+        profiles = mc.build_sample_profiles(rules)
+        self.assertEqual(profiles, {})
+        document, _ = mc.build_candidates_document(rules, profiles, catalog)
+        names = [c["name"] for c in document["fields"][0]["candidates"]]
+        from _shared.candidate_retrieval import retrieve_candidates
+
+        self.assertEqual(
+            names,
+            [c.name for c in retrieve_candidates("client_port", catalog)],
+        )
+
 
 class CliTest(unittest.TestCase):
     def setUp(self):

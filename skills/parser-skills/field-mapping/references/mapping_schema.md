@@ -43,7 +43,7 @@
 | `fields[].field` | 待映射原始字段名（跨子规则 first-seen 保序；已映射与排除索引不出现） |
 | `enum_short_circuit` | `null` 或 `{"standard": "HTTP请求方法", "source": "exact\|synonym"}`——非空表示确定性命中，**跳过判定**，收口自动填 |
 | `value_profiles[]` | 按 owner（子规则/规则名）分组的值画像；`source`：`excel`（全量日志）/ `sample`（白板样本）/ `config_preview`（配置预览值）；`values` 为计数降序前 10 |
-| `candidates[]` | Top-K（缺省 10，`--top-k` 可调，**两阶段须一致**——收口按开单候选集校验「候选外」）候选；`score` 1.0=精确层命中；`by_stripped` 非空表示经去前缀变体命中；黑名单四字段（事件名称/事件级别/日志类型/威胁类型）不出现在任何候选 |
+| `candidates[]` | Top-K（缺省 10，`--top-k` 可调，**两阶段须一致**——收口按开单候选集校验「候选外」）候选；`score` 1.0=精确层命中；`by_stripped` 非空表示经去前缀变体命中；黑名单四字段（事件名称/事件级别/日志类型/威胁类型）不出现在任何候选。排序含值先验（WS2）：值画像探测出 IP/数值形态时，同重叠数的类型匹配候选提前 |
 
 ## 2. mappings.json（宿主 agent 判定产物，收口输入）
 
