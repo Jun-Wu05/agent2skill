@@ -6,8 +6,8 @@
     "sample_size": 300,
     "catalog_sample_size": 20,
     "unambiguous": {
-      "p_at_k": 0.5665,
-      "mrr": 0.4014
+      "p_at_k": 0.5966,
+      "mrr": 0.4221
     },
     "ambiguous": {
       "p_at_k": 0.2893,
@@ -27,26 +27,26 @@
     },
     "unambiguous": {
       "queries": 1300,
-      "p1": 0.3454,
-      "p_at_k": 0.5731,
-      "mrr": 0.4134,
+      "p1": 0.3546,
+      "p_at_k": 0.5938,
+      "mrr": 0.4264,
       "buckets": {
-        "rank_1": 449,
-        "rank_2_3": 145,
-        "rank_4_10": 151,
-        "miss": 555
+        "rank_1": 461,
+        "rank_2_3": 150,
+        "rank_4_10": 161,
+        "miss": 528
       }
     },
     "ambiguous": {
       "queries": 576,
       "p1": 0.0885,
-      "p_at_k": 0.2517,
-      "mrr": 0.139,
+      "p_at_k": 0.25,
+      "mrr": 0.1365,
       "buckets": {
         "rank_1": 51,
-        "rank_2_3": 48,
-        "rank_4_10": 46,
-        "miss": 431
+        "rank_2_3": 46,
+        "rank_4_10": 47,
+        "miss": 432
       }
     },
     "catalog_self": {

@@ -123,5 +123,55 @@ class EvalGateTest(unittest.TestCase):
         )
 
 
+class ValuePriorEvalTest(unittest.TestCase):
+    """WS2 值先验评测口径：考试卷 values → 字段级先验 → 传参检索。"""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.annotations = er.load_annotations(ANNOTATIONS_PATH)
+        cls.catalog = standard_catalog.load_catalog()
+
+    def test_build_value_priors_from_exam_values(self) -> None:
+        priors = er.build_value_priors(self.annotations)
+        self.assertTrue(priors, msg="考试卷携带 values，先验不应为空")
+        # 标定存档案例：client_port 预览值全为数字 → 数值先验
+        self.assertEqual(
+            priors.get("client_port"),
+            frozenset({"整型", "长整型", "浮点数"}),
+        )
+        self.assertEqual(priors.get("src"), frozenset({"IP"}))
+
+    def test_known_case_client_port(self) -> None:
+        """WS2 实证修复存档：数值先验须把「源端口」召回进 Top-10。
+
+        标定记录（票 #24）：client_port 无先验时正解被字符型候选压出
+        Top-10（rank>10），值先验同重叠数组内整型候选提前后回榜 rank7。
+        """
+        priors = er.build_value_priors(self.annotations)
+        retriever = er.CandidateRetriever(self.catalog)
+        without = retriever.retrieve("client_port", 10)
+        self.assertNotIn("源端口", [c.name for c in without])
+        with_prior = retriever.retrieve(
+            "client_port", 10, priors.get("client_port")
+        )
+        self.assertIn("源端口", [c.name for c in with_prior])
+
+    def test_value_prior_off_matches_name_only(self) -> None:
+        """use_value_prior=False 时评测口径与名字-only 一致（缺省关闭守卫）。"""
+        subset = [r for r in self.annotations if r["field"] == "client_port"]
+        self.assertTrue(subset)
+        result_off = er.evaluate_retrieval(
+            subset, self.catalog, 10, use_value_prior=False
+        )
+        for detail in result_off["details"]:
+            if detail["section"] == "B" and detail["field"] == "client_port":
+                self.assertIsNone(
+                    detail["rank"],
+                    msg="关先验时 client_port 正解不应进 Top-10（名字-only 口径）",
+                )
+                return
+        self.fail("client_port 未出现在 B 卷明细中")
+
+
 if __name__ == "__main__":
     unittest.main()

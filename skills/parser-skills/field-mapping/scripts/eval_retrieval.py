@@ -45,6 +45,7 @@ from _shared import standard_catalog  # noqa: E402
 from _shared.candidate_retrieval import (  # noqa: E402
     DEFAULT_TOP_K,
     CandidateRetriever,
+    detect_value_prior,
 )
 
 from _shared.report import print_error as _print_error
@@ -91,6 +92,29 @@ def answers_by_field(annotations: List[dict]) -> Dict[str, set]:
     for record in annotations:
         grouped.setdefault(record["field"], set()).add(record["answer"])
     return grouped
+
+
+def build_value_priors(annotations: List[dict]) -> Dict[str, frozenset]:
+    """考试卷映射对的 values → 字段级值先验（WS2，票 #24）。
+
+    每字段合并全部映射对携带的预览值后跑 ``detect_value_prior``；无 values
+    的旧格式考试卷返回空 dict（等价于不启用先验）。评测缺省启用先验——
+    与生产接线（mapping_candidates 开单时传先验）口径一致；测名字-only
+    基线用 ``--no-value-prior``。
+    """
+    field_values: Dict[str, List[str]] = {}
+    for record in annotations:
+        values = record.get("values") or []
+        if values:
+            field_values.setdefault(record["field"], []).extend(
+                str(value) for value in values
+            )
+    priors: Dict[str, frozenset] = {}
+    for name, values in field_values.items():
+        prior = detect_value_prior(values)
+        if prior:
+            priors[name] = prior
+    return priors
 
 
 # ---------------------------------------------------------------------------
@@ -173,13 +197,17 @@ def evaluate_retrieval(
     top_k: int = DEFAULT_TOP_K,
     sample_fields: Optional[List[str]] = None,
     catalog_sample: Optional[List[str]] = None,
+    use_value_prior: bool = True,
 ) -> Dict[str, Any]:
     """跑评测，返回指标与逐字段明细。
 
     sample_fields 给定时只对该字段名子集做 B/C 卷（门禁抽样用）；
     catalog_sample 给定时 A 卷只检该英文名子集。覆盖率不受抽样影响。
+    use_value_prior 缺省 True：按考试卷 values 构建字段级值先验并传入
+    检索（与生产口径一致）；False 测名字-only 行为。
     """
     retriever = CandidateRetriever(catalog)
+    priors = build_value_priors(annotations) if use_value_prior else {}
     resolved = resolve_answers(annotations, catalog)
     grouped = answers_by_field(annotations)
 
@@ -207,7 +235,9 @@ def evaluate_retrieval(
     b_ranks: List[Optional[int]] = []
     for name in unambiguous_names:
         answer = next(iter(grouped[name]))
-        candidates = retriever.retrieve(name, top_k)
+        candidates = retriever.retrieve(
+            name, top_k, value_prior=priors.get(name) or None
+        )
         rank = _rank_of(candidates, resolved[answer])
         b_ranks.append(rank)
         details.append(
@@ -223,7 +253,9 @@ def evaluate_retrieval(
 
     c_ranks: List[Optional[int]] = []
     for name in ambiguous_names:
-        candidates = retriever.retrieve(name, top_k)
+        candidates = retriever.retrieve(
+            name, top_k, value_prior=priors.get(name) or None
+        )
         for answer in sorted(grouped[name]):
             answer_name = resolved[answer]
             if answer_name is None:
@@ -267,11 +299,13 @@ def gate_metrics(
     seed: int,
     sample: int,
     catalog_sample: int,
+    use_value_prior: bool = True,
 ) -> Dict[str, Any]:
     """种子抽样的门禁指标（与测试共用同一抽样口径，确定性）。
 
     抽样池是考试卷全部唯一字段名（与目录无关）；目录字段的 A 卷抽样独立
-    取种子（seed+1），lookup 自检全量跑（廉价，毫秒级）。
+    取种子（seed+1），lookup 自检全量跑（廉价，毫秒级）。use_value_prior
+    缺省 True（与生产口径一致，见 build_value_priors）。
     """
     grouped = answers_by_field(annotations)
     pool = sorted(grouped)
@@ -303,7 +337,7 @@ def gate_metrics(
 
     result = evaluate_retrieval(
         annotations, catalog, top_k, sample_fields=sampled,
-        catalog_sample=catalog_sampled,
+        catalog_sample=catalog_sampled, use_value_prior=use_value_prior,
     )
     return {
         "seed": seed,
@@ -357,6 +391,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         "--gate-seed", type=int, default=DEFAULT_GATE_SEED,
         help=f"门禁抽样种子（缺省 {DEFAULT_GATE_SEED}）",
     )
+    parser.add_argument(
+        "--no-value-prior", action="store_true",
+        help="关闭值先验（测名字-only 基线；缺省启用，与生产口径一致）",
+    )
     args = parser.parse_args(argv)
 
     annotations_path = Path(args.annotations)
@@ -374,13 +412,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     except (FileNotFoundError, ValueError) as exc:
         return _print_error("invalid_input", f"标准字段目录加载失败: {exc}")
 
-    result = evaluate_retrieval(annotations, catalog, args.top_k)
+    result = evaluate_retrieval(
+        annotations, catalog, args.top_k, use_value_prior=not args.no_value_prior
+    )
     details = result.pop("details")
     a_failures = result["catalog_self"].pop("failures")
 
     gate = gate_metrics(
         annotations, catalog, args.top_k, args.gate_seed,
         args.gate_sample, args.catalog_sample,
+        use_value_prior=not args.no_value_prior,
     )
 
     if args.report:

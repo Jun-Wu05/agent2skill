@@ -21,6 +21,7 @@ from _shared import standard_catalog  # noqa: E402
 from _shared.candidate_retrieval import (  # noqa: E402
     Candidate,
     CandidateRetriever,
+    detect_value_prior,
     retrieve_candidates,
 )
 
@@ -213,6 +214,93 @@ class RetrieverBatchTest(unittest.TestCase):
         )
         self.assertEqual(payload["name"], "HTTP请求方法")
         self.assertIsInstance(payload["enum_whitelist"], list)
+
+
+class ValuePriorTest(unittest.TestCase):
+    """WS2 值先验：detect_value_prior 探测 + retrieve 先验重排（缺省关闭）。"""
+
+    def test_detect_ip_majority(self):
+        # 过半去重值匹配 IPv4 → IP 先验（混入少数主机名不改变判定）
+        self.assertEqual(
+            detect_value_prior(["10.0.0.1", "10.0.0.2", "hostname"]),
+            frozenset({"IP"}),
+        )
+
+    def test_detect_int_all(self):
+        self.assertEqual(
+            detect_value_prior(["80", "443", "-1"]),
+            frozenset({"整型", "长整型", "浮点数"}),
+        )
+
+    def test_detect_no_signal(self):
+        # 空样本 / 混合样本 / 纯文本 → 无先验（枚举探测已被标定否定，不设分支）
+        self.assertEqual(detect_value_prior([]), frozenset())
+        self.assertEqual(detect_value_prior([""]), frozenset())
+        self.assertEqual(detect_value_prior(["admin", "root"]), frozenset())
+        self.assertEqual(
+            detect_value_prior(["10.0.0.1", "admin", "root", "x", "y"]),
+            frozenset(),
+        )
+
+    def test_prior_default_off_keeps_name_only_order(self):
+        # 缺省 None 时排序与无先验完全一致（票 #24 验收：缺省关闭行为不变）
+        catalog = standard_catalog.load_catalog()
+        for query in ("client_port", "src", "dst_ip", "user"):
+            with self.subTest(query=query):
+                baseline = CandidateRetriever(catalog).retrieve(query, 10)
+                self.assertEqual(
+                    [c.name for c in retrieve_candidates(query, catalog)],
+                    [c.name for c in baseline],
+                )
+
+    def test_numeric_prior_pulls_integer_answer_into_topk(self):
+        # 标定存档案例（票 #24）：client_port 无先验时「源端口」被字符型候选
+        # 压出 Top-10；数值先验把整型候选组提前，正解回榜
+        catalog = standard_catalog.load_catalog()
+        without = retrieve_candidates("client_port", catalog)
+        self.assertNotIn("源端口", [c.name for c in without])
+        with_prior = retrieve_candidates(
+            "client_port", catalog,
+            value_prior=frozenset({"整型", "长整型", "浮点数"}),
+        )
+        self.assertIn("源端口", [c.name for c in with_prior])
+
+    def test_ip_prior_promotes_typed_answer(self):
+        # 标定存档案例：src 的「源地址」rank3 → IP 先验下 rank1
+        catalog = standard_catalog.load_catalog()
+        without = retrieve_candidates("src", catalog)
+        with_prior = retrieve_candidates("src", catalog, value_prior=frozenset({"IP"}))
+        rank_before = [c.name for c in without].index("源地址") + 1
+        rank_after = [c.name for c in with_prior].index("源地址") + 1
+        self.assertEqual(rank_before, 3)
+        self.assertEqual(rank_after, 1)
+
+    def test_prior_never_affects_exact_tier(self):
+        # 精确层命中不受先验影响（tier 0 恒在先验位之前）
+        catalog = _catalog(
+            [_field("源地址", "src_ip"), _field("对端地址", "ip_dst")]
+        )
+        candidates = retrieve_candidates(
+            "src_ip", catalog, value_prior=frozenset({"IP"})
+        )
+        self.assertEqual(candidates[0].name, "源地址")
+        self.assertEqual(candidates[0].score, 1.0)
+
+    def test_prior_does_not_change_candidate_set(self):
+        # 先验只重排：候选集合与阈值过滤不变（只加分不扣分的排序语义）。
+        # top_k 取超大值拿全量候选集，避免截断掩盖差异。
+        catalog = standard_catalog.load_catalog()
+        for query in ("client_port", "src", "behavior_dstip"):
+            with self.subTest(query=query):
+                without = retrieve_candidates(query, catalog, top_k=100_000)
+                with_prior = retrieve_candidates(
+                    query, catalog, top_k=100_000,
+                    value_prior=frozenset({"IP", "整型"}),
+                )
+                self.assertEqual(
+                    sorted(c.name for c in without),
+                    sorted(c.name for c in with_prior),
+                )
 
 
 if __name__ == "__main__":

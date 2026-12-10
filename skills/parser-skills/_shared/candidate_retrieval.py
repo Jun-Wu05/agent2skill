@@ -17,6 +17,13 @@
 票 #25 评论区与 tests/data/field_mapping_eval/README.md。低于阈值（0.15，
 2-gram Dice 量纲）的词法/字符候选丢弃。映射目标黑名单字段在候选阶段即被
 排除，任何层都不出现。
+
+值先验（WS2，票 #24）：调用方把字段的值画像样本交给
+``detect_value_prior`` 探测类型（IP / 数值），再把结果作为 ``value_prior``
+传入 ``retrieve``——同重叠数的词法候选里，目录属性类型与先验匹配者排前。
+缺省 ``None`` 时排序与无先验完全一致。标定结论（考试卷全量）：仅 IP 与
+数值探测有效；枚举小基数探测有害（预览值样本不足）；「加分上限」「名字
+信号强时不启用」均被否定——见票 #24 评论区。
 """
 
 from __future__ import annotations
@@ -45,6 +52,14 @@ _CHAR_NGRAM_SIZE = 2
 
 #: 默认候选数上限。
 DEFAULT_TOP_K = 10
+
+#: 值先验探测：IPv4 与纯整数（标定口径，票 #24——枚举小基数探测因预览值
+#: 样本不足被否定，不设该分支）。
+_VALUE_PRIOR_IP_RE = re.compile(r"^\d{1,3}(?:\.\d{1,3}){3}$")
+_VALUE_PRIOR_INT_RE = re.compile(r"^-?\d+$")
+
+#: 数值先验对齐的目录属性类型（整型/长整型/浮点数同为数值形态）。
+_NUMERIC_DATA_TYPES = frozenset({"整型", "长整型", "浮点数"})
 
 #: 描述参与关键词提取的截断长度。
 _MAX_DESCRIPTION_LENGTH = 200
@@ -197,6 +212,28 @@ def _jaccard(left: set[str], right: set[str]) -> float:
     return len(left & right) / len(union)
 
 
+def detect_value_prior(values: Sequence[str]) -> frozenset[str]:
+    """值画像样本 → 候选类型先验（目录属性类型名集合；无信号返回空集）。
+
+    探测规则（票 #24 考试卷标定，B 卷 P@10 +2.07pp 的口径）：
+    - IP：过半去重值匹配 IPv4 → ``{"IP"}``；
+    - 数值：全部去重值为纯整数 → 整型/长整型/浮点数集合；
+    - 其余（含空样本）→ 空集（无先验）。
+
+    ``retrieve(value_prior=...)`` 只在词法层同重叠数组内把类型匹配者提前
+    （精确层与阈值过滤不受影响）；缺省 None 时行为与无先验完全一致。
+    """
+    distinct = list(dict.fromkeys(str(v) for v in values if str(v) != ""))
+    if not distinct:
+        return frozenset()
+    ip_hits = sum(1 for v in distinct if _VALUE_PRIOR_IP_RE.match(v))
+    if ip_hits >= max(1, len(distinct) // 2):
+        return frozenset({"IP"})
+    if all(_VALUE_PRIOR_INT_RE.match(v) for v in distinct):
+        return _NUMERIC_DATA_TYPES
+    return frozenset()
+
+
 class CandidateRetriever:
     """对一份目录实例批量检索候选（索引端 token 集只预计算一次）。"""
 
@@ -235,8 +272,17 @@ class CandidateRetriever:
             tokens.update(_description_keywords(field.description))
             self._record_tokens[position] = tokens
 
-    def retrieve(self, field_name: str, top_k: int = DEFAULT_TOP_K) -> list[Candidate]:
-        """检索一个原始字段名的 Top-K 候选（确定性）。"""
+    def retrieve(
+        self,
+        field_name: str,
+        top_k: int = DEFAULT_TOP_K,
+        value_prior: frozenset[str] | None = None,
+    ) -> list[Candidate]:
+        """检索一个原始字段名的 Top-K 候选（确定性）。
+
+        ``value_prior``（``detect_value_prior`` 的产物）给定时，同重叠数的
+        词法层候选中目录属性类型匹配者排前；缺省 None 行为与无先验一致。
+        """
         if not field_name:
             return []
 
@@ -286,15 +332,27 @@ class CandidateRetriever:
                 scored[position] = {"score": sim, "by_stripped": "", "tier": 1}
 
         # 重排：精确层优先 → token 重叠降序 → 相似度分（max(Jaccard, 字符
-        # 相似)）降序 → 名称字典序。标定依据见票 #25 步骤③ 收口。
-        reranked: list[tuple[int, int, float, str, int]] = []
+        # 相似)）降序 → 名称字典序。标定依据见票 #25 步骤③ 收口。值先验
+        # （票 #24）插在重叠数与相似度分之间：同重叠数组内类型匹配者提前；
+        # 缺省 None 时先验位恒为 0，排序与无先验完全一致。
+        reranked: list[tuple[int, int, int, float, str, int]] = []
         for position, info in scored.items():
             field = self._records[position]
             overlap = len(query_expanded & self._record_expanded[position])
+            prior_match = (
+                1
+                if (
+                    value_prior
+                    and info["tier"] == 1
+                    and field.data_type in value_prior
+                )
+                else 0
+            )
             reranked.append(
                 (
                     info["tier"],
                     -overlap,
+                    -prior_match,
                     -info["score"],
                     field.system_property_name,
                     position,
@@ -303,7 +361,7 @@ class CandidateRetriever:
         reranked.sort()
 
         candidates: list[Candidate] = []
-        for _, _, _, _, position in reranked[: max(top_k, 0)]:
+        for _, _, _, _, _, position in reranked[: max(top_k, 0)]:
             field = self._records[position]
             info = scored[position]
             enum_whitelist = (
@@ -340,6 +398,7 @@ def retrieve_candidates(
     field_name: str,
     catalog: StandardFieldCatalog,
     top_k: int = DEFAULT_TOP_K,
+    value_prior: frozenset[str] | None = None,
 ) -> list[Candidate]:
     """单字段检索便捷入口（批量场景请复用 CandidateRetriever 实例）。"""
-    return CandidateRetriever(catalog).retrieve(field_name, top_k)
+    return CandidateRetriever(catalog).retrieve(field_name, top_k, value_prior)
