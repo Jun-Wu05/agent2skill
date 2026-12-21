@@ -209,10 +209,12 @@ class RetrieverBatchTest(unittest.TestCase):
                     "type",
                     "description",
                     "enum_whitelist",
+                    "source",
                 ]
             ),
         )
         self.assertEqual(payload["name"], "HTTP请求方法")
+        self.assertEqual(payload["source"], "lexical")
         self.assertIsInstance(payload["enum_whitelist"], list)
 
 

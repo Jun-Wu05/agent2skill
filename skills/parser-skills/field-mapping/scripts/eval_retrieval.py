@@ -46,6 +46,7 @@ from _shared.candidate_retrieval import (  # noqa: E402
     DEFAULT_TOP_K,
     CandidateRetriever,
     detect_value_prior,
+    merge_agent_candidates,
 )
 
 from _shared.report import print_error as _print_error
@@ -115,6 +116,117 @@ def build_value_priors(annotations: List[dict]) -> Dict[str, frozenset]:
         if prior:
             priors[name] = prior
     return priors
+
+
+def load_nominations(path: Path) -> Dict[str, List[str]]:
+    """读提名录音 JSON（{meta, nominations}）→ 字段 → 提名列表。
+
+    录音是宿主 agent 盲提的冻结数据（生产同形态材料，无答案访问），
+    作为门禁回放的确定性输入——门禁要求同代码同数据分数一致，不能每
+    次真叫大模型提名（2026-12-10 用户裁决）。触发/摘要逻辑改动后重录，
+    与基线再生成同步。
+    """
+    data = json.loads(path.read_text(encoding="utf-8"))
+    nominations = data.get("nominations", data)
+    if not isinstance(nominations, dict):
+        raise ValueError("提名录音须为 {meta, nominations} 对象")
+    return {
+        str(field): [str(name) for name in names or []]
+        for field, names in nominations.items()
+    }
+
+
+def nomination_metrics(
+    annotations: List[dict],
+    catalog: standard_catalog.StandardFieldCatalog,
+    top_k: int = DEFAULT_TOP_K,
+    nominations: Optional[Dict[str, List[str]]] = None,
+    use_value_prior: bool = True,
+) -> Dict[str, Any]:
+    """WS3 提名通道回放指标（票 #23，缺省关闭＝nominations 为 None 时返回空）。
+
+    decisive 口径（2026-12-10 用户裁决「进场率」）：触发（无精确层命中）
+    ∧ 缺失（答案不在词法 Top-10）∧ 答案可解析的字段里，答案进合并候选单
+    （词法候选 ∪ 校验合并的 agent 提名）的比例。B/C 均按字段计（C 卷字段
+    任一缺失答案进场即算救回）。merged_recall＝全部字段的答案进场率（含
+    词法已命中的），即合并候选单的召回上限。非法提名数来自与生产同一
+    实现的 ``merge_agent_candidates`` 校验（「候选外」不降级通道的入口）。
+    """
+    if not nominations:
+        return {}
+    retriever = CandidateRetriever(catalog)
+    priors = build_value_priors(annotations) if use_value_prior else {}
+    resolved = resolve_answers(annotations, catalog)
+    grouped = answers_by_field(annotations)
+
+    b_names = sorted(
+        n for n, answers in grouped.items()
+        if len(answers) == 1 and resolved[next(iter(answers))] is not None
+    )
+    c_names = sorted(
+        n for n, answers in grouped.items()
+        if len(answers) > 1 and any(resolved[a] for a in answers)
+    )
+
+    invalid_nominations = 0
+    recorded_fields = 0
+    nominated_fields = 0
+    decisive: Dict[str, Dict[str, Any]] = {}
+    merged_recall: Dict[str, Any] = {}
+    for section, names in (("unambiguous", b_names), ("ambiguous", c_names)):
+        miss_fields = 0
+        rescued_fields = 0
+        recall_hits = 0
+        for name in names:
+            candidates = retriever.retrieve(
+                name, top_k, priors.get(name) or None
+            )
+            has_exact = any(c.exact for c in candidates)
+            raw_nominations = nominations.get(name) or []
+            if name in nominations:
+                recorded_fields += 1
+            if raw_nominations:
+                nominated_fields += 1
+            merged, report = merge_agent_candidates(
+                candidates, raw_nominations, catalog
+            )
+            invalid_nominations += len(report["rejected"])
+            lexical_names = {c.name for c in candidates}
+            merged_names = {c.name for c in merged}
+            answer_names = [
+                resolved[a] for a in sorted(grouped[name]) if resolved[a] is not None
+            ]
+            if set(answer_names) & merged_names:
+                recall_hits += 1
+            if has_exact:
+                continue  # 触发域＝无精确层命中（被错误精确命中劫持的不救）
+            miss_answers = [a for a in answer_names if a not in lexical_names]
+            if not miss_answers:
+                continue
+            miss_fields += 1
+            if set(miss_answers) & merged_names:
+                rescued_fields += 1
+        decisive[section] = {
+            "miss_fields": miss_fields,
+            "rescued_fields": rescued_fields,
+            "decisive_rate": (
+                round(rescued_fields / miss_fields, 4) if miss_fields else None
+            ),
+        }
+        merged_recall[section] = round(recall_hits / len(names), 4) if names else None
+
+    total_miss = sum(decisive[s]["miss_fields"] for s in decisive)
+    total_rescued = sum(decisive[s]["rescued_fields"] for s in decisive)
+    return {
+        "recorded_fields": recorded_fields,
+        "nominated_fields": nominated_fields,
+        "invalid_nominations": invalid_nominations,
+        "decisive": decisive,
+        "decisive_overall": (
+            round(total_rescued / total_miss, 4) if total_miss else None
+        ),
+        "merged_recall": merged_recall,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -395,6 +507,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         "--no-value-prior", action="store_true",
         help="关闭值先验（测名字-only 基线；缺省启用，与生产口径一致）",
     )
+    parser.add_argument(
+        "--nominations", default=None,
+        help=(
+            "WS3 提名录音 JSON 路径（可选；给定时回放录音并产出 nomination "
+            "decisive 指标，写入基线与 stdout。缺省不回放，产物无该节）"
+        ),
+    )
     args = parser.parse_args(argv)
 
     annotations_path = Path(args.annotations)
@@ -411,6 +530,23 @@ def main(argv: Optional[List[str]] = None) -> int:
         catalog = standard_catalog.load_catalog()
     except (FileNotFoundError, ValueError) as exc:
         return _print_error("invalid_input", f"标准字段目录加载失败: {exc}")
+
+    nomination_section: Dict[str, Any] = {}
+    if args.nominations:
+        nominations_path = Path(args.nominations)
+        if not nominations_path.is_file():
+            return _print_error(
+                "input_required", f"找不到提名录音: {nominations_path}"
+            )
+        try:
+            nominations = load_nominations(nominations_path)
+        except (json.JSONDecodeError, ValueError) as exc:
+            return _print_error("invalid_input", f"提名录音不合法: {exc}")
+        nomination_section = nomination_metrics(
+            annotations, catalog, args.top_k,
+            nominations=nominations,
+            use_value_prior=not args.no_value_prior,
+        )
 
     result = evaluate_retrieval(
         annotations, catalog, args.top_k, use_value_prior=not args.no_value_prior
@@ -452,6 +588,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "catalog_self_failure_count": len(a_failures),
             },
         }
+        if nomination_section:
+            baseline["nomination"] = nomination_section
         baseline_path = Path(args.baseline_out)
         baseline_path.parent.mkdir(parents=True, exist_ok=True)
         baseline_path.write_text(
@@ -459,6 +597,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             encoding="utf-8",
         )
 
+    nomination_note = (
+        f"；提名回放 decisive={nomination_section['decisive_overall']}"
+        if nomination_section
+        else ""
+    )
     payload = {
         "status": "success",
         "message": (
@@ -468,6 +611,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             f"MRR={result['unambiguous']['mrr']}；"
             f"C卷(一词多义) P@{args.top_k}={result['ambiguous']['p_at_k']}；"
             f"A卷(目录自检) rank1率={result['catalog_self']['rank1_rate']}"
+            f"{nomination_note}"
         ),
         "coverage": result["coverage"],
         "unambiguous": result["unambiguous"],
@@ -476,6 +620,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         "catalog_self_failure_count": len(a_failures),
         "gate": gate,
     }
+    if nomination_section:
+        payload["nomination"] = nomination_section
     print(json.dumps(payload, ensure_ascii=False, indent=2))
     return 0
 

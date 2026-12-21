@@ -34,6 +34,7 @@ from _shared import standard_catalog  # noqa: E402
 DATA_DIR = ROOT / "tests" / "data" / "field_mapping_eval"
 ANNOTATIONS_PATH = DATA_DIR / "annotations.jsonl"
 BASELINE_PATH = DATA_DIR / "baseline_metrics.json"
+NOMINATIONS_PATH = DATA_DIR / "nominations_recording.json"
 
 
 def _load_baseline() -> dict:
@@ -171,6 +172,86 @@ class ValuePriorEvalTest(unittest.TestCase):
                 )
                 return
         self.fail("client_port 未出现在 B 卷明细中")
+
+
+class NominationReplayTest(unittest.TestCase):
+    """WS3 提名通道评测回放（票 #23）：录音 decisive 棘轮 + 非法提名冻结。
+
+    门禁语义：nominations_recording.json 是 11 批宿主 agent 盲提的冻结录音
+    （生产同形态材料，无答案访问）；回放经与生产同一实现的校验合并后，
+    decisive 率（触发 ∧ 缺失 ∧ 答案可解析的字段里，答案进合并候选单的
+    比例）不得低于基线，非法提名数不得偏离基线。录音重录或检索改进后
+    重跑 eval_retrieval.py --nominations 更新基线（棘轮只升不降）。
+    """
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.baseline = _load_baseline()
+        cls.annotations = er.load_annotations(ANNOTATIONS_PATH)
+        cls.catalog = standard_catalog.load_catalog()
+        cls.nominations = er.load_nominations(NOMINATIONS_PATH)
+        cls.metrics = er.nomination_metrics(
+            cls.annotations, cls.catalog, top_k=cls.baseline["top_k"],
+            nominations=cls.nominations,
+        )
+
+    def test_recording_covers_triggered_population(self) -> None:
+        # 录音身份：1,315 触发字段全覆盖（2026-12-10 录制，其中 69 个
+        # 提名为空＝子 agent 判定目录无合理对应）
+        self.assertEqual(self.metrics["recorded_fields"], 1315)
+        self.assertGreater(self.metrics["nominated_fields"], 1200)
+
+    def test_nomination_metrics_shape(self) -> None:
+        for section in ("unambiguous", "ambiguous"):
+            block = self.metrics["decisive"][section]
+            self.assertGreater(block["miss_fields"], 0)
+            self.assertGreater(block["rescued_fields"], 0)
+            self.assertGreaterEqual(block["decisive_rate"], 0.0)
+            self.assertLessEqual(block["decisive_rate"], 1.0)
+        self.assertGreaterEqual(
+            self.metrics["merged_recall"]["unambiguous"],
+            self.metrics["decisive"]["unambiguous"]["decisive_rate"],
+        )
+
+    def test_decisive_no_regression(self) -> None:
+        baseline_nom = self.baseline["nomination"]["decisive"]
+        for section in ("unambiguous", "ambiguous"):
+            self.assertGreaterEqual(
+                self.metrics["decisive"][section]["decisive_rate"],
+                baseline_nom[section]["decisive_rate"],
+                msg=(
+                    f"{section} decisive 率回退："
+                    f"{self.metrics['decisive'][section]['decisive_rate']}"
+                    f" < 基线 {baseline_nom[section]['decisive_rate']}"
+                ),
+            )
+
+    def test_invalid_nominations_frozen(self) -> None:
+        # 验收「提名 100% 过目录校验」：录音回放不产生新的非法提名
+        self.assertEqual(
+            self.metrics["invalid_nominations"],
+            self.baseline["nomination"]["invalid_nominations"],
+        )
+
+    def test_merged_does_not_displace_lexical(self) -> None:
+        # 只补空不夺位：抽 3 个有提名的字段，合并列表的词法前缀逐位不变
+        retriever = er.CandidateRetriever(self.catalog)
+        priors = er.build_value_priors(self.annotations)
+        sampled = [
+            name for name in ("evtcount", "payload", "login_ip")
+            if name in self.nominations
+        ][:3]
+        self.assertTrue(sampled, msg="抽样字段都不在录音里")
+        for name in sampled:
+            lexical = retriever.retrieve(name, 10, priors.get(name) or None)
+            merged, _ = er.merge_agent_candidates(
+                lexical, self.nominations.get(name, []), self.catalog
+            )
+            self.assertEqual(
+                [c.name for c in merged[: len(lexical)]],
+                [c.name for c in lexical],
+                msg=f"{name} 的词法候选被夺位",
+            )
 
 
 if __name__ == "__main__":

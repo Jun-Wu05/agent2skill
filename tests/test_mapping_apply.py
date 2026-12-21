@@ -113,6 +113,54 @@ class SanitizeDecisionsTest(unittest.TestCase):
             [{"field": "dst_ip", "standard": "源进程MD5", "reason": "候选外"}],
         )
 
+    def test_agent_candidate_escapes_out_of_candidates_degrade(self):
+        # WS3 联动（票 #23）：经 mapping_nominate 校验合并的 source=agent
+        # 候选，sanitize 不得按「候选外」降级——判定合法，占用裁决照常参与
+        decisions, report = sanitize_decisions(
+            [{"field": "dst_ip", "standard": "源进程MD5"}], ["dst_ip"],
+            self.catalog, self.retriever,
+            agent_candidates={"dst_ip": ["源进程MD5"]},
+        )
+        self.assertEqual(decisions["dst_ip"].system_property_name, "源进程MD5")
+        self.assertEqual(report["degraded"], [])
+
+    def test_agent_candidates_scoped_per_field(self):
+        # 联动按字段生效：别的字段的 agent 候选不算数
+        decisions, report = sanitize_decisions(
+            [{"field": "src_ip", "standard": "源进程MD5"}], ["src_ip"],
+            self.catalog, self.retriever,
+            agent_candidates={"dst_ip": ["源进程MD5"]},
+        )
+        self.assertIsNone(decisions["src_ip"])
+        self.assertEqual(
+            report["degraded"],
+            [{"field": "src_ip", "standard": "源进程MD5", "reason": "候选外"}],
+        )
+
+    def test_value_priors_keep_prior_promoted_candidates(self):
+        # WS2 不对称修复（WS3 实战发现）：开单检索带值先验，收口复检索
+        # 不带——先验改变 Top-10 成员时判定被误降「候选外」。收口传入与
+        # 开单相同的先验后，先验提升进榜的候选不再降级。
+        raw = [{"field": "flow.bytes_toserver", "standard": "请求流量字节数"}]
+        expected = ["flow.bytes_toserver"]
+        numeric = frozenset({"整型", "浮点数", "长整型"})
+        without_prior, report_without = sanitize_decisions(
+            raw, expected, self.catalog, self.retriever
+        )
+        self.assertIsNone(without_prior["flow.bytes_toserver"])
+        self.assertEqual(
+            [d["reason"] for d in report_without["degraded"]], ["候选外"]
+        )
+        with_prior, report_with = sanitize_decisions(
+            raw, expected, self.catalog, self.retriever,
+            value_priors={"flow.bytes_toserver": numeric},
+        )
+        self.assertEqual(
+            with_prior["flow.bytes_toserver"].system_property_name,
+            "请求流量字节数",
+        )
+        self.assertEqual(report_with["degraded"], [])
+
     def test_duplicate_field_first_wins(self):
         decisions, report = self._sanitize(
             [

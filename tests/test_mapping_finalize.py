@@ -372,6 +372,54 @@ class ConfigPathEndToEndTest(unittest.TestCase):
         self.assertIsNone(by_index["src_ip"]["field"])
         self.assertEqual(by_index["legacy_src"]["field"], "源地址")
 
+    def test_ws3_agent_candidate_survives_with_candidates_doc(self):
+        # WS3 联动（票 #23）：判定选了 source=agent 候选（不在词法 Top-10
+        # 内）——给 --candidates（候选单 v2）时不降级，不给时按「候选外」降级
+        config = self._write_config(
+            [{"name": "a_子规则", "normalize": [_entry("evtcount")]}]
+        )
+        mappings = self._write_mappings(
+            {"mappings": [{"field": "evtcount", "standard": "文件大小"}]}
+        )
+        candidates_v2 = self._tmp / "candidates_v2.json"
+        candidates_v2.write_text(
+            json.dumps(
+                {
+                    "fields": [
+                        {
+                            "field": "evtcount",
+                            "candidates": [
+                                {"name": "威胁数量", "source": "lexical"},
+                                {"name": "文件大小", "source": "agent"},
+                            ],
+                        }
+                    ]
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        # 不给候选单：候选外降级
+        code, stdout = self._run(config, mappings)
+        self.assertEqual(code, 0)
+        payload = json.loads(stdout)
+        self.assertEqual(payload["matched"], 0)
+        self.assertEqual(
+            payload["sanitized"]["degraded"],
+            [{"field": "evtcount", "standard": "文件大小", "reason": "候选外"}],
+        )
+        # 给候选单 v2：agent 候选合法
+        code, stdout = self._run(
+            config, mappings, ["--candidates", str(candidates_v2)]
+        )
+        self.assertEqual(code, 0)
+        payload = json.loads(stdout)
+        self.assertEqual(payload["matched"], 1)
+        self.assertEqual(payload["sanitized"]["degraded"], [])
+        updated = json.loads(Path(payload["output"]).read_text(encoding="utf-8"))
+        by_index = {e["index"]: e for e in updated[0]["normalize"]}
+        self.assertEqual(by_index["evtcount"]["field"], "file_size")
+
 
 class ErrorContractTest(unittest.TestCase):
     def setUp(self):

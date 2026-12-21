@@ -30,7 +30,8 @@
           "object": "流量,登录",
           "type": "IP",
           "description": "",
-          "enum_whitelist": []
+          "enum_whitelist": [],
+          "source": "lexical"
         }
       ]
     }
@@ -44,6 +45,29 @@
 | `enum_short_circuit` | `null` 或 `{"standard": "HTTP请求方法", "source": "exact\|synonym"}`——非空表示确定性命中，**跳过判定**，收口自动填 |
 | `value_profiles[]` | 按 owner（子规则/规则名）分组的值画像；`source`：`excel`（全量日志）/ `sample`（白板样本）/ `config_preview`（配置预览值）；`values` 为计数降序前 10 |
 | `candidates[]` | Top-K（缺省 10，`--top-k` 可调，**两阶段须一致**——收口按开单候选集校验「候选外」）候选；`score` 1.0=精确层命中；`by_stripped` 非空表示经去前缀变体命中；黑名单四字段（事件名称/事件级别/日志类型/威胁类型）不出现在任何候选。排序含值先验（WS2）：值画像探测出 IP/数值形态时，同重叠数的类型匹配候选提前 |
+| `candidates[].source` | `lexical`（词法检索）/ `agent`（WS3 提名合并产物，只在候选单 v2 出现，追加在词法候选之后） |
+
+**`--nomination` 开启时**（WS3，缺省关闭＝无以下键）：
+
+- 每字段增 `nomination` 块：`{"triggered": <bool>, "value_prior": ["IP", ...]}`——`triggered`＝非枚举短路且词法候选无精确层命中（提名对象）；`value_prior`＝值画像探测的目录属性类型集（可空）
+- 文档级增 `catalog_digest`：`{"text": "<按对象分组、每条一行的全量目录>", "entry_count": 621, "object_groups": 65}`——多对象字段按组重复出现（agent 看任一组都要能见到它）
+
+## 1b. nominations.json（宿主 agent 提名产物，mapping_nominate.py 输入）
+
+```json
+{"nominations": [
+    {"field": "email_title", "nominated": ["邮件主题", "事件摘要"]}
+  ]}
+```
+
+| 规则 | 说明 |
+|---|---|
+| `nominations[].field` | 必须与候选单 `fields[].field` **逐字一致**（含引号等原样字符——名字带包裹引号的字段照抄，别当 JSON 语法剥掉） |
+| `nominated[]` | 从 `catalog_digest.text` **逐字照抄**的中文系统属性名，至多 3 个（超出截断记 `over_cap`）；目录外自造名/黑名单名校验拒绝（记 `rejected`） |
+| 触发域 | 只对 `nomination.triggered: true` 的字段提名；未触发字段的提名跳过（记 `skipped_not_triggered`）；候选单里不存在的字段裁剪（记 `trimmed`） |
+| 裸数组 | 顶层数组视为纯提名列表 |
+
+mapping_nominate.py 产出**候选单 v2**（`<输入名>_合并后候选.json`）：合法提名以 `source: "agent"` 追加在该字段 `candidates[]` 尾部（只补空不夺位，与词法候选重名的去重记 `deduped`），其余键原样保留。收口传 `--candidates <候选单 v2>` 时 agent 候选不被「候选外」降级。
 
 ## 2. mappings.json（宿主 agent 判定产物，收口输入）
 

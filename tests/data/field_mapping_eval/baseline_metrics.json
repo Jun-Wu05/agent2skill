@@ -55,5 +55,27 @@
       "rank1_rate": 0.9984
     },
     "catalog_self_failure_count": 1
+  },
+  "nomination": {
+    "recorded_fields": 1315,
+    "nominated_fields": 1246,
+    "invalid_nominations": 0,
+    "decisive": {
+      "unambiguous": {
+        "miss_fields": 519,
+        "rescued_fields": 283,
+        "decisive_rate": 0.5453
+      },
+      "ambiguous": {
+        "miss_fields": 141,
+        "rescued_fields": 45,
+        "decisive_rate": 0.3191
+      }
+    },
+    "decisive_overall": 0.497,
+    "merged_recall": {
+      "unambiguous": 0.8115,
+      "ambiguous": 0.7068
+    }
   }
 }

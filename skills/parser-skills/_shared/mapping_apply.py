@@ -18,7 +18,7 @@
 from __future__ import annotations
 
 import copy
-from typing import Any, Dict, List, Mapping, MutableMapping, Optional
+from typing import AbstractSet, Any, Dict, List, Mapping, MutableMapping, Optional
 
 from .candidate_retrieval import CandidateRetriever
 from .standard_catalog import (
@@ -143,13 +143,17 @@ def _candidate_score(
     field: str,
     standard_name: str,
     top_k: int,
+    value_prior: Optional[AbstractSet[str]] = None,
 ) -> tuple:
     """查该字段候选列表中目标标准的 (分数, 是否精确层)；不在候选内返回 (0.0, False)。
 
     精确层判据用候选的 exact 标志（检索层显式记录），不按分数反推——词法层
     jaccard 满分的候选分数同为 1.0，按分数判会把它们误升精确层。
+    ``value_prior`` 须与开单（mapping_candidates.py）传入的先验一致——先验
+    会改变 Top-10 成员集合，缺省 None 的复检索与带先验的开单候选单不对齐
+    （WS3 实战发现的 WS2 不对称，先验提升进榜的候选会被误判「候选外」）。
     """
-    for candidate in retriever.retrieve(field, top_k):
+    for candidate in retriever.retrieve(field, top_k, value_prior or None):
         if candidate.name == standard_name:
             return candidate.score, candidate.exact
     return 0.0, False
@@ -161,12 +165,25 @@ def sanitize_decisions(
     catalog: StandardFieldCatalog,
     retriever: CandidateRetriever,
     top_k: int = 10,
+    agent_candidates: Optional[Mapping[str, AbstractSet[str]]] = None,
+    value_priors: Optional[Mapping[str, AbstractSet[str]]] = None,
 ):
     """agent 原始判定 → 合法判定表 + sanitize 报告。
 
     返回 ``(decisions, report)``：decisions 覆盖全部期望字段（缺失回填
     None=未匹配）；report 记 trimmed（候选单外的臆造字段）/ backfilled
     （遗漏字段）/ degraded（守卫降级明细）/ duplicates（重复判定的落选值）。
+
+    ``agent_candidates``（WS3 联动，票 #23，缺省 None＝关闭）：{字段:
+    合法 agent 候选名集合}。给定后，source=agent 候选（已经
+    mapping_nominate.py 的 resolve_standard_field 校验合并）不再按
+    「候选外」降级——只按字段生效，别的字段的提名不算数。缺省不传时
+    行为与 WS3 之前完全一致。
+
+    ``value_priors``（WS2 不对称修复，WS3 实战发现）：{字段: 值先验类型
+    集合}，须与开单传给检索的先验一致（候选单 v2 的 nomination 块或由
+    收口方按同口径重建）——先验会改变 Top-10 成员集合，复检索不带先验
+    会把先验提升进榜的判定误降「候选外」。
     """
     decisions: Dict[str, Optional[StandardField]] = {}
     trimmed: List[str] = []
@@ -201,8 +218,18 @@ def sanitize_decisions(
             )
             decisions[field] = None
             continue
-        score, _exact = _candidate_score(retriever, field, standard, top_k)
+        score, _exact = _candidate_score(
+            retriever, field, standard, top_k,
+            (value_priors or {}).get(field),
+        )
         if score <= 0.0:
+            if agent_candidates is not None and standard in agent_candidates.get(
+                field, frozenset()
+            ):
+                # WS3：经提名校验合并的 agent 候选不算「候选外」——只补空
+                # 不夺位语义下它已在该字段的合并候选单里
+                decisions[field] = record
+                continue
             degraded.append(
                 {"field": field, "standard": standard, "reason": "候选外"}
             )
@@ -256,12 +283,14 @@ def resolve_occupancy_conflicts(
     existing_occupants: Mapping[str, str],
     retriever: CandidateRetriever,
     top_k: int = 10,
+    value_priors: Optional[Mapping[str, AbstractSet[str]]] = None,
 ):
     """一对一占用裁决（原地修改 decisions），返回冲突报告列表。
 
     规则：既有映射恒赢（同原始字段的重新判定不算冲突）；新判定之间按
     「精确命中 → 候选相似度 → 原行序（expected_fields 顺序）」选保留行，
-    败者降级未匹配。
+    败者降级未匹配。``value_priors`` 与 sanitize_decisions 同口径（复检索
+    须带开单先验，见 _candidate_score 说明）。
     """
     conflicts: List[Dict[str, Any]] = []
     by_standard: Dict[str, List[str]] = {}
@@ -289,7 +318,10 @@ def resolve_occupancy_conflicts(
         if len(fields) > 1:
             scored = []
             for position, field in enumerate(fields):
-                score, exact = _candidate_score(retriever, field, standard, top_k)
+                score, exact = _candidate_score(
+                    retriever, field, standard, top_k,
+                    (value_priors or {}).get(field),
+                )
                 scored.append((0 if exact else 1, -score, position, field))
             scored.sort()
             winner = scored[0][3]
