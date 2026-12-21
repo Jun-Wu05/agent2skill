@@ -111,8 +111,10 @@ class MappingNominateTest(unittest.TestCase):
             self.assertEqual(code, 0)
             payload = json.loads(stdout)
             self.assertEqual(payload["status"], "success")
-            # ≤3 截断：第 4/5 个提名记 over_cap
-            self.assertEqual(payload["over_cap"], ["evtcount"])
+            # ≤3 截断（评审修复 c3：明细到名字——第 4/5 个合法新名记 over_cap）
+            self.assertEqual(
+                payload["over_cap"], [{"field": "evtcount", "name": "源地址"}]
+            )
             merged_doc = json.loads(out.read_text(encoding="utf-8"))
             evtcount = next(
                 f for f in merged_doc["fields"] if f["field"] == "evtcount"

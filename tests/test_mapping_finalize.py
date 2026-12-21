@@ -420,6 +420,105 @@ class ConfigPathEndToEndTest(unittest.TestCase):
         by_index = {e["index"]: e for e in updated[0]["normalize"]}
         self.assertEqual(by_index["evtcount"]["field"], "file_size")
 
+    def test_value_prior_alignment_without_candidates_doc(self):
+        # 评审修复（票 #23 双轴 c2）：无候选单路径的收口复检索按开单同口径
+        # 重建值先验——数值预览值把「请求流量字节数」提进 Top-10 的判定
+        # 不再被误降「候选外」（WS2 不对称在非 WS3 路径的补全）
+        config = self._write_config(
+            [
+                {
+                    "name": "a_子规则",
+                    "normalize": [
+                        {
+                            "mappings": [],
+                            "field": None,
+                            "sim": None,
+                            "result": ["887", "102", "3744", "390"],
+                            "info": None,
+                            "entity": None,
+                            "required": False,
+                            "core": None,
+                            "value": None,
+                            "index": "flow.bytes_toserver",
+                        }
+                    ],
+                }
+            ]
+        )
+        mappings = self._write_mappings(
+            {"mappings": [
+                {"field": "flow.bytes_toserver", "standard": "请求流量字节数"}
+            ]}
+        )
+        code, stdout = self._run(config, mappings)
+        self.assertEqual(code, 0)
+        payload = json.loads(stdout)
+        self.assertEqual(payload["matched"], 1)
+        self.assertEqual(payload["sanitized"]["degraded"], [])
+        updated = json.loads(Path(payload["output"]).read_text(encoding="utf-8"))
+        by_index = {e["index"]: e for e in updated[0]["normalize"]}
+        self.assertEqual(
+            by_index["flow.bytes_toserver"]["field"], "flow_req_size"
+        )
+
+    def test_value_prior_extracted_from_nomination_blocks(self):
+        # 评审修复（票 #23 双轴 a2）：--candidates 的先验提取接线 e2e——
+        # 候选单 nomination 块携带开单先验，收口复检索带上后判定不降级
+        config = self._write_config(
+            [
+                {
+                    "name": "a_子规则",
+                    "normalize": [
+                        {
+                            "mappings": [],
+                            "field": None,
+                            "sim": None,
+                            "result": ["887", "102", "3744"],
+                            "info": None,
+                            "entity": None,
+                            "required": False,
+                            "core": None,
+                            "value": None,
+                            "index": "flow.bytes_toserver",
+                        }
+                    ],
+                }
+            ]
+        )
+        mappings = self._write_mappings(
+            {"mappings": [
+                {"field": "flow.bytes_toserver", "standard": "请求流量字节数"}
+            ]}
+        )
+        candidates = self._tmp / "candidates_priors.json"
+        candidates.write_text(
+            json.dumps(
+                {
+                    "fields": [
+                        {
+                            "field": "flow.bytes_toserver",
+                            "nomination": {
+                                "triggered": True,
+                                "value_prior": ["整型", "浮点数", "长整型"],
+                            },
+                            "candidates": [
+                                {"name": "监听端口", "source": "lexical"}
+                            ],
+                        }
+                    ]
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        code, stdout = self._run(
+            config, mappings, ["--candidates", str(candidates)]
+        )
+        self.assertEqual(code, 0)
+        payload = json.loads(stdout)
+        self.assertEqual(payload["matched"], 1)
+        self.assertEqual(payload["sanitized"]["degraded"], [])
+
 
 class ErrorContractTest(unittest.TestCase):
     def setUp(self):

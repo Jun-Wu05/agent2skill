@@ -5,7 +5,9 @@ field-mapping 技能的 WS3 通道（票 #23）：阶段①（mapping_candidates
 提名 ≤3 个候选（nominations.json 契约见下）；本脚本做确定性校验与合并——
 
 - ``resolve_standard_field`` 校验：目录外自造名 / 映射目标黑名单即拒；
-- 与词法候选重名的去重；每字段超过 3 个的截断（记 over_cap）；
+- 与词法候选重名的去重（按解析后的标准名比对——抄英文名/别名同指
+  一个标准字段时不得重复追加）；每字段至多 3 个合法新名，超限者记
+  ``over_cap``（明细到名字，达限后仍遍历完提名）；
 - 非触发字段（候选单无 nomination 块或 triggered=False）的提名跳过；
   候选单里不存在的字段裁剪（trimmed）；
 - 合法提名以 ``source="agent"`` 追加在该字段候选列表尾部——**只补空不
@@ -106,10 +108,6 @@ def merge_nomination_document(
         if not names:
             continue
         nominated_fields += 1
-        if len(names) > MAX_NOMINATIONS_PER_FIELD:
-            # 超限只标记不预截断——名额算在「合法提名」上（无效名不占位），
-            # 由 merge_agent_candidates 在校验后截断到 cap
-            over_cap.append(field)
         lexical = fields[field].get("candidates", [])
         lexical_candidates = [
             Candidate(
@@ -133,6 +131,10 @@ def merge_nomination_document(
             rejected.append({"field": field, "name": name})
         for name in report["deduped"]:
             deduped.append({"field": field, "name": name})
+        # 超限明细来自合并层（达 cap 后仍遍历完提名：合法新名进 over_cap，
+        # 后续拒绝/去重照常报告）——名额算在「合法提名」上，无效名不占位
+        for name in report["over_cap"]:
+            over_cap.append({"field": field, "name": name})
         merged_fields[field]["candidates"] = [c.as_dict() for c in merged]
 
     report = {

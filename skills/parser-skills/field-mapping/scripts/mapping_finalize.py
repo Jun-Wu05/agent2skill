@@ -48,10 +48,17 @@ from typing import Any, Dict, List, Optional, Tuple
 _SKILLS_ROOT = Path(__file__).resolve().parents[2]
 if str(_SKILLS_ROOT) not in sys.path:
     sys.path.insert(0, str(_SKILLS_ROOT))
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
 
 from _shared import report as skill_report
 from _shared import standard_catalog
-from _shared.candidate_retrieval import DEFAULT_TOP_K, CandidateRetriever
+from _shared.candidate_retrieval import (
+    DEFAULT_TOP_K,
+    CandidateRetriever,
+    detect_value_prior,
+)
 from _shared.config_io import ConfigIOError, load_entities
 from _shared.event_binding import (
     ALL_EVENT_NAMES,
@@ -73,6 +80,7 @@ from _shared.rule_gen import (
     detect_entry_format,
     generate_entry_rule,
 )
+import mapping_candidates as _mc
 
 
 from _shared.report import print_error as _print_error
@@ -358,6 +366,24 @@ def main(argv: Optional[List[str]] = None) -> int:
             if isinstance(field, dict)
             and field.get("nomination", {}).get("value_prior")
         }
+    if value_priors is None:
+        # 评审修复（票 #23 双轴 c2）：无候选单时按开单同口径重建值先验，
+        # 非 WS3 路径的复检索同样与开单对齐。配置路径=配置预览值（与开单
+        # 完全一致）；白板路径=自带样本（开单给过 --excel 时以 excel 画像
+        # 为准，此处无法复现——已知限制，登记票面）。
+        profiles = (
+            _mc.build_config_profiles(rules)
+            if args.config
+            else _mc.build_sample_profiles(rules)
+        )
+        value_priors = {}
+        for field, field_profiles in profiles.items():
+            merged_values: List[Any] = []
+            for profile in field_profiles:
+                merged_values.extend(profile.get("values", {}))
+            prior = detect_value_prior(merged_values)
+            if prior:
+                value_priors[field] = prior
 
     # 枚举短路（自动判定优先）→ sanitize → 合并
     auto = _enum_auto_decisions(expected, catalog)

@@ -63,7 +63,7 @@
 | 规则 | 说明 |
 |---|---|
 | `nominations[].field` | 必须与候选单 `fields[].field` **逐字一致**（含引号等原样字符——名字带包裹引号的字段照抄，别当 JSON 语法剥掉） |
-| `nominated[]` | 从 `catalog_digest.text` **逐字照抄**的中文系统属性名，至多 3 个（超出截断记 `over_cap`）；目录外自造名/黑名单名校验拒绝（记 `rejected`） |
+| `nominated[]` | 从 `catalog_digest.text` **逐字照抄**的中文系统属性名（英文名/别名亦经目录解析，去重按解析后的标准名比对），至多 3 个合法新名（超出记 `over_cap`，明细到名字）；目录外自造名/黑名单名校验拒绝（记 `rejected`） |
 | 触发域 | 只对 `nomination.triggered: true` 的字段提名；未触发字段的提名跳过（记 `skipped_not_triggered`）；候选单里不存在的字段裁剪（记 `trimmed`） |
 | 裸数组 | 顶层数组视为纯提名列表 |
 

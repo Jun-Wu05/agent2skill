@@ -102,6 +102,20 @@ class MergeAgentCandidatesTest(unittest.TestCase):
         self.assertEqual(report["deduped"], [first_name])
         self.assertEqual(report["accepted"], [])
 
+    def test_english_alias_of_lexical_is_deduped(self):
+        # 评审修复（票 #23 双轴评审 c1）：去重按解析后的 system_property_name
+        # 比对——agent 抄英文名（目录 lookup 接受）时与词法中文候选同指一个
+        # 标准字段，不得以 source=agent 重复追加
+        lexical = retrieve_candidates("src_address", self.catalog)
+        self.assertEqual(lexical[0].name, "源地址")
+        merged, report = merge_agent_candidates(
+            lexical, ["src_address"], self.catalog
+        )
+        self.assertEqual(len(merged), len(lexical))
+        self.assertEqual(report["deduped"], ["src_address"])
+        self.assertEqual(report["accepted"], [])
+        self.assertEqual(report["over_cap"], [])
+
     def test_invalid_nomination_rejected_and_reported(self):
         lexical = self._lexical()
         merged, report = merge_agent_candidates(
@@ -121,12 +135,32 @@ class MergeAgentCandidatesTest(unittest.TestCase):
         )
         self.assertEqual(report["accepted"], ["源地址", "目的地址", "邮件主题"])
         self.assertEqual(len(merged), len(lexical) + 3)
+        # 评审修复（c3）：达 cap 后不中断遍历——超限的合法提名记 over_cap
+        self.assertEqual(report["over_cap"], ["威胁名称", "文件大小"])
+
+    def test_beyond_cap_does_not_mask_later_reports(self):
+        # 达 cap 后的第 4+ 个提名：合法新名进 over_cap，后续的拒绝/去重照常报告
+        lexical = self._lexical()
+        first_name = lexical[0].name
+        merged, report = merge_agent_candidates(
+            lexical,
+            ["文件大小", "威胁名称", "邮件主题", "自造的标准字段", first_name],
+            self.catalog,
+        )
+        self.assertEqual(report["accepted"], ["文件大小", "威胁名称", "邮件主题"])
+        self.assertEqual(report["over_cap"], [])
+        self.assertEqual(report["rejected"], ["自造的标准字段"])
+        self.assertEqual(report["deduped"], [first_name])
+        self.assertEqual(len(merged), len(lexical) + 3)
 
     def test_empty_nominations_unchanged(self):
         lexical = self._lexical()
         merged, report = merge_agent_candidates(lexical, [], self.catalog)
         self.assertEqual(merged, lexical)
-        self.assertEqual(report, {"accepted": [], "rejected": [], "deduped": []})
+        self.assertEqual(
+            report,
+            {"accepted": [], "rejected": [], "deduped": [], "over_cap": []},
+        )
 
     def test_agent_candidate_carries_catalog_metadata(self):
         merged, _ = merge_agent_candidates(
