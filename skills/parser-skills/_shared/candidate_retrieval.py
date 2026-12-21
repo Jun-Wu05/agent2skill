@@ -272,30 +272,37 @@ def merge_agent_candidates(
     """把 agent 提名合并进候选列表——只补空不夺位（WS3，票 #23）。
 
     规则（全部确定性）：逐个校验提名（``resolve_standard_field``）——目录
-    外/黑名单拒绝并记入 ``rejected``；与既有候选（词法或已合并）重名的去重
-    记入 ``deduped``；合法新名按提名顺序构造 ``source="agent"`` 的候选追加
-    在列表尾部，至多 ``cap`` 个。词法候选的顺序与内容原样保留。
+    外/黑名单拒绝并记入 ``rejected``；**解析后的 system_property_name**
+    与既有候选（词法或已合并）重名者去重记入 ``deduped``（按解析后名比对：
+    提名抄英文名/别名时与词法中文候选同指一个标准字段，不得重复追加）；
+    合法新名按提名顺序构造 ``source="agent"`` 的候选追加在列表尾部，至多
+    ``cap`` 个，超出者记入 ``over_cap``（不中断遍历——后续提名的
+    拒绝/去重照常报告）。词法候选的顺序与内容原样保留。
 
-    返回 ``(合并后列表, 报告)``；报告 ``{"accepted": [...], "rejected": [...],
-    "deduped": [...]}`` 供收口审计与评测统计。
+    返回 ``(合并后列表, 报告)``；报告 ``{"accepted": [...], "rejected":
+    [...], "deduped": [...], "over_cap": [...]}`` 供收口审计与评测统计
+    （deduped 记原始提名名，其余记解析后标准名）。
     """
     merged = list(candidates)
     existing = {candidate.name for candidate in merged}
     accepted: list[str] = []
     rejected: list[str] = []
     deduped: list[str] = []
+    over_cap: list[str] = []
     for name in nominated:
         name = str(name).strip()
         if not name:
             continue
-        if name in existing:
-            deduped.append(name)
-            continue
-        if len(accepted) >= max(cap, 0):
-            break
         record = resolve_standard_field(name, catalog)
         if record is None:
             rejected.append(name)
+            continue
+        canonical = record.system_property_name
+        if canonical in existing:
+            deduped.append(name)
+            continue
+        if len(accepted) >= max(cap, 0):
+            over_cap.append(canonical)
             continue
         enum_whitelist = (
             tuple(v.strip() for v in record.enum_values.split(",") if v.strip())
@@ -304,7 +311,7 @@ def merge_agent_candidates(
         )
         merged.append(
             Candidate(
-                name=record.system_property_name,
+                name=canonical,
                 score=0.0,
                 field_name=record.field_name,
                 by_stripped="",
@@ -316,9 +323,14 @@ def merge_agent_candidates(
                 source="agent",
             )
         )
-        accepted.append(record.system_property_name)
-        existing.add(record.system_property_name)
-    return merged, {"accepted": accepted, "rejected": rejected, "deduped": deduped}
+        accepted.append(canonical)
+        existing.add(canonical)
+    return merged, {
+        "accepted": accepted,
+        "rejected": rejected,
+        "deduped": deduped,
+        "over_cap": over_cap,
+    }
 
 
 class CandidateRetriever:
