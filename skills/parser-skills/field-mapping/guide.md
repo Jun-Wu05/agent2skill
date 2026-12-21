@@ -33,7 +33,9 @@ python <parser-skills>/field-mapping/scripts/mapping_candidates.py \
   --subrules <输入名>_白板子规则.json [--excel <日志表.xlsx>]
 ```
 
-产出 `<输入名>_映射候选.json`（中间产物，缺省写系统临时目录，stdout 摘要报完整路径）：每个待映射字段的 Top-10 候选（附分数/英文名/对象/类型/描述/枚举白名单）+ 值画像（`--excel` 给了用全量日志，否则用白板自带样本）+ 枚举短路标记。
+产出 `<输入名>_映射候选.json`（中间产物，缺省写系统临时目录，stdout 摘要报完整路径）：每个待映射字段的 Top-10 候选（附分数/英文名/对象/类型/描述/枚举白名单/来源）+ 值画像（`--excel` 给了用全量日志，否则用白板自带样本）+ 枚举短路标记。
+
+疑难字段多（词法候选明显不贴）时加 `--nomination` 开启 WS3 提名通道——见下文「WS3 提名通道」节；缺省关闭，产物不含提名相关键。
 
 **完成判据**：stdout `status: success`；`field_count` 与白板字段数一致。全部已映射或属排除索引时**成功跳过**（空候选单、`field_count: 0`）——如实告知用户即可。
 
@@ -100,6 +102,26 @@ python <parser-skills>/field-mapping/scripts/mapping_finalize.py \
 3. `python <parser-skills>/field-mapping/scripts/mapping_finalize.py --config <配置文件> --mappings mappings.json`
 
 产物：`<输入名>_映射后配置.json` + `映射后配置_YYYYMMDD_HHMM.txt`。既有映射（field 非空的条目）原样保留且在占用裁决中恒赢。
+
+## WS3 提名通道（可选，缺省关）
+
+词法检索对语义缺口字段（如 `email_title`→邮件主题）召回不足时，用 agent 提名补候选：**只补空不夺位**——合法提名追加在词法候选之后，词法候选原序不动。标定依据（考试卷全量）：触发信号＝无精确层命中；目录摘要＝全量按对象分组（按字段对象过滤会丢一半以上答案）——见票 #23 评论区与 `tests/data/field_mapping_eval/README.md`。
+
+**三步**（在标准流程第 2、3、4 步上加装饰）：
+
+1. 开单加 `--nomination`：候选单多出每字段 `nomination` 块（`triggered`＝无精确层命中且非枚举短路；`value_prior`＝值形态探测）与文档级 `catalog_digest`（全量目录摘要，按对象分组每条一行）。
+2. 判定轮一次过：读候选单全文（含摘要），对 **`triggered: true` 的字段**从摘要提名 ≤3 个候选写入 nominations.json，**同一轮**写完 mappings.json（判定可以直接选你提的名字）。提名硬约束：名字**逐字照抄**摘要里的中文系统属性名（自造名/黑名单会被校验拒绝）；`field` 必须与候选单**完全一致**（含引号等原样字符）；词法候选里已有把握的字段不用提名。
+3. 收口前先跑校验合并，再带 `--candidates` 收口：
+
+```bash
+python <parser-skills>/field-mapping/scripts/mapping_nominate.py \
+  --candidates <候选单.json> --nominations nominations.json
+python <parser-skills>/field-mapping/scripts/mapping_finalize.py ... --candidates <候选单>_合并后候选.json
+```
+
+`mapping_nominate.py` 产出候选单 v2（`source: "agent"` 候选追加在词法候选后）+ stdout 报告（accepted/rejected/deduped/over_cap/skipped_not_triggered/trimmed）。收口给 `--candidates` 时 agent 候选不被「候选外」降级；**不给则照旧降级**（判定选了提名名字会变未匹配）。
+
+**完成判据**：`rejected` 为空（有拒绝说明抄错了名字，回第 2 步改）；`skipped_not_triggered` 只出现在你有意提名的字段；收口 `sanitized.degraded` 无 agent 候选相关降级。
 
 ## 手动调整（改判 / 清除归属映射）
 

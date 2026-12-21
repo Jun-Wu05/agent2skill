@@ -248,6 +248,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--subrules", default=None, help="白板子规则 JSON 路径（白板路径）")
     parser.add_argument("--config", default=None, help="配置文件路径（配置路径，Base64/JSON/TXT）")
     parser.add_argument("--mappings", required=True, help="宿主 agent 判定 JSON 路径")
+    parser.add_argument(
+        "--candidates", default=None,
+        help=(
+            "阶段①候选单 JSON 路径（可选；给定时其中的 source=agent 候选"
+            "（WS3 提名合并产物）不被「候选外」降级）"
+        ),
+    )
     parser.add_argument("--classified", default=None, help="分类结果 JSON 路径（log-classification 产物，白板路径必填）")
     parser.add_argument("--vendor", default=None, help="数据源厂商（白板路径必填）")
     parser.add_argument("--product", default=None, help="数据源产品（白板路径必填）")
@@ -317,10 +324,47 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _print_error("invalid_input", f"标准字段目录加载失败: {exc}")
     retriever = CandidateRetriever(catalog)
 
+    # WS3 联动（票 #23，缺省关）：--candidates 给定时提取各字段的
+    # source=agent 候选名，sanitize 对它们不按「候选外」降级
+    agent_candidates: Optional[Dict[str, set]] = None
+    value_priors: Optional[Dict[str, frozenset]] = None
+    if args.candidates:
+        candidates_raw, err = _load_json_file(args.candidates, "候选单")
+        if err is not None:
+            return err
+        if not isinstance(candidates_raw, dict) or not isinstance(
+            candidates_raw.get("fields"), list
+        ):
+            return _print_error(
+                "invalid_input", "候选单须为 {fields: [...]} 对象（阶段①产物）"
+            )
+        agent_candidates = {
+            str(field.get("field", "") or ""): {
+                str(candidate.get("name", "") or "")
+                for candidate in field.get("candidates") or []
+                if isinstance(candidate, dict)
+                and candidate.get("source") == "agent"
+            }
+            for field in candidates_raw["fields"]
+            if isinstance(field, dict)
+        }
+        # 候选单 nomination 块携带开单传入检索的值先验（WS2 不对称修复：
+        # 复检索带同一先验才能精确复现开单候选单——先验会改变 Top-10 成员）
+        value_priors = {
+            str(field.get("field", "") or ""): frozenset(
+                field.get("nomination", {}).get("value_prior") or ()
+            )
+            for field in candidates_raw["fields"]
+            if isinstance(field, dict)
+            and field.get("nomination", {}).get("value_prior")
+        }
+
     # 枚举短路（自动判定优先）→ sanitize → 合并
     auto = _enum_auto_decisions(expected, catalog)
     decisions, sanitize_report = sanitize_decisions(
-        mappings, expected, catalog, retriever, args.top_k
+        mappings, expected, catalog, retriever, args.top_k,
+        agent_candidates=agent_candidates,
+        value_priors=value_priors,
     )
     explicit_fields = {
         str(item.get("field", "") or "")
@@ -333,7 +377,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 一对一占用裁决（既有映射恒赢 → 精确命中 → 相似度 → 原行序）
     occupants = collect_existing_occupants(entities, catalog)
     decisions, conflicts = resolve_occupancy_conflicts(
-        decisions, expected, occupants, retriever, args.top_k
+        decisions, expected, occupants, retriever, args.top_k,
+        value_priors=value_priors,
     )
     matched = sum(1 for field in expected if decisions.get(field) is not None)
 

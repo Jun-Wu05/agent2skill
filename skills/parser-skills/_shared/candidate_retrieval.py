@@ -24,6 +24,15 @@
 缺省 ``None`` 时排序与无先验完全一致。标定结论（考试卷全量）：仅 IP 与
 数值探测有效；枚举小基数探测有害（预览值样本不足）；「加分上限」「名字
 信号强时不启用」均被否定——见票 #24 评论区。
+
+agent 提名通道（WS3，票 #23）：``resolve_standard_field`` 对宿主 agent 的
+提名单做确定性校验（目录外自造名 / 映射目标黑名单即拒）；
+``merge_agent_candidates`` 把合法提名以 ``source="agent"`` 追加在词法候选
+之后（只补空不夺位，去重、每字段至多 cap 个）。缺省不启用——候选列表
+不含 agent 候选时行为与 WS3 之前完全一致。标定结论（考试卷全量）：触发
+信号＝候选单无精确层命中（唯一能圈住 96.8% 缺失人口的信号）；目录摘要＝
+全量按对象分组渲染（按字段对象过滤的摘要丢一半以上答案且总阅读量反增
+15 倍，被考试卷否定）——见票 #23 评论区。
 """
 
 from __future__ import annotations
@@ -83,6 +92,9 @@ class Candidate:
     data_type: str
     description: str
     enum_whitelist: tuple[str, ...]
+    #: 候选来源：``lexical``（词法检索）/ ``agent``（WS3 提名通道合并，只补
+    #: 空不夺位——追加在词法候选之后）。缺省 ``lexical``，行为与 WS3 前一致。
+    source: str = "lexical"
 
     def as_dict(self) -> dict:
         """转为 JSON 友好的字典（枚举白名单转 list）。"""
@@ -95,6 +107,7 @@ class Candidate:
             "type": self.data_type,
             "description": self.description,
             "enum_whitelist": list(self.enum_whitelist),
+            "source": self.source,
         }
 
 
@@ -232,6 +245,80 @@ def detect_value_prior(values: Sequence[str]) -> frozenset[str]:
     if all(_VALUE_PRIOR_INT_RE.match(v) for v in distinct):
         return _NUMERIC_DATA_TYPES
     return frozenset()
+
+
+def resolve_standard_field(
+    name: str, catalog: StandardFieldCatalog
+) -> StandardField | None:
+    """agent 提名名 → 目录记录；目录外自造名或映射目标黑名单即拒（None）。
+
+    黑名单成员（事件名称/事件级别/日志类型/威胁类型）在目录内合法但由
+    各自专属链路持有，字段映射不许占用——目录解析通过不代表允许映射。
+    """
+    record = catalog.lookup(name)
+    if record is None or record.system_property_name in (
+        MAPPING_EXCLUDED_STANDARD_FIELDS
+    ):
+        return None
+    return record
+
+
+def merge_agent_candidates(
+    candidates: Sequence[Candidate],
+    nominated: Sequence[str],
+    catalog: StandardFieldCatalog,
+    cap: int = 3,
+) -> tuple[list[Candidate], dict]:
+    """把 agent 提名合并进候选列表——只补空不夺位（WS3，票 #23）。
+
+    规则（全部确定性）：逐个校验提名（``resolve_standard_field``）——目录
+    外/黑名单拒绝并记入 ``rejected``；与既有候选（词法或已合并）重名的去重
+    记入 ``deduped``；合法新名按提名顺序构造 ``source="agent"`` 的候选追加
+    在列表尾部，至多 ``cap`` 个。词法候选的顺序与内容原样保留。
+
+    返回 ``(合并后列表, 报告)``；报告 ``{"accepted": [...], "rejected": [...],
+    "deduped": [...]}`` 供收口审计与评测统计。
+    """
+    merged = list(candidates)
+    existing = {candidate.name for candidate in merged}
+    accepted: list[str] = []
+    rejected: list[str] = []
+    deduped: list[str] = []
+    for name in nominated:
+        name = str(name).strip()
+        if not name:
+            continue
+        if name in existing:
+            deduped.append(name)
+            continue
+        if len(accepted) >= max(cap, 0):
+            break
+        record = resolve_standard_field(name, catalog)
+        if record is None:
+            rejected.append(name)
+            continue
+        enum_whitelist = (
+            tuple(v.strip() for v in record.enum_values.split(",") if v.strip())
+            if record.enum_values
+            else ()
+        )
+        merged.append(
+            Candidate(
+                name=record.system_property_name,
+                score=0.0,
+                field_name=record.field_name,
+                by_stripped="",
+                exact=False,
+                object=record.objects.split(",")[0].strip(),
+                data_type=record.data_type,
+                description=record.description,
+                enum_whitelist=enum_whitelist,
+                source="agent",
+            )
+        )
+        accepted.append(record.system_property_name)
+        existing.add(record.system_property_name)
+    return merged, {"accepted": accepted, "rejected": rejected, "deduped": deduped}
 
 
 class CandidateRetriever:

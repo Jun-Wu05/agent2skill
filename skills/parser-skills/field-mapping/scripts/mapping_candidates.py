@@ -217,13 +217,53 @@ def build_b2_profiles(
 # ---------------------------------------------------------------------------
 
 
+def render_catalog_digest(catalog: standard_catalog.StandardFieldCatalog) -> dict:
+    """全量目录摘要（WS3 提名通道，票 #23）。
+
+    按对象分组渲染全部非排除目录条目，每条一行「中文名|英文名|类型」，
+    供宿主 agent 一次性阅读后为多个触发字段提名。标定结论：按字段对象
+    过滤的摘要会丢一半以上答案且总阅读量反增 15 倍——全量分组渲染在
+    覆盖（100%）与成本（每份配置读一次）上双占优，被考试卷标定采纳。
+    """
+    groups: Dict[str, List[str]] = {}
+    entry_count = 0
+    for field in catalog.fields:
+        if field.system_property_name in (
+            standard_catalog.MAPPING_EXCLUDED_STANDARD_FIELDS
+        ):
+            continue
+        entry_count += 1
+        line = f"{field.system_property_name}|{field.field_name}|{field.data_type}"
+        for obj in (o.strip() for o in field.objects.split(",")):
+            if obj:
+                groups.setdefault(obj, []).append(line)
+    lines: List[str] = []
+    for obj in sorted(groups):
+        lines.append(f"## {obj}")
+        lines.extend(groups[obj])
+        lines.append("")
+    return {
+        "text": "\n".join(lines),
+        "entry_count": entry_count,
+        "object_groups": len(groups),
+    }
+
+
 def build_candidates_document(
     rules: List[dict],
     profiles: Dict[str, List[dict]],
     catalog: standard_catalog.StandardFieldCatalog,
     top_k: int = DEFAULT_TOP_K,
+    nomination: bool = False,
 ):
-    """组装候选 JSON 文档：字段保序、枚举短路标记、Top-K 候选。"""
+    """组装候选 JSON 文档：字段保序、枚举短路标记、Top-K 候选。
+
+    ``nomination=True``（WS3，缺省 False）时额外产出：文档级
+    ``catalog_digest``（全量目录摘要）与每字段 ``nomination`` 块
+    （``triggered``＝非枚举短路且词法候选无精确层命中；``value_prior``
+    ＝该字段值画像探测的类型集）。缺省关闭时产物不含这两个键，与
+    WS3 之前的契约逐键一致。
+    """
     retriever = CandidateRetriever(catalog)
     field_order: List[str] = []
     for rule in rules:
@@ -241,28 +281,39 @@ def build_candidates_document(
         for profile in profiles.get(field, []):
             merged_values.extend(profile["values"])
         value_prior = detect_value_prior(merged_values) or None
-        candidates: List[dict] = []
+        retrieved = []
         if short is None:
-            candidates = [
-                candidate.as_dict()
-                for candidate in retriever.retrieve(field, top_k, value_prior)
-            ]
-        else:
+            retrieved = retriever.retrieve(field, top_k, value_prior)
+        candidates: List[dict] = [candidate.as_dict() for candidate in retrieved]
+        if short is not None:
             short_circuited += 1
-        fields_payload.append(
-            {
-                "field": field,
-                "enum_short_circuit": (
-                    {"standard": short[0], "source": short[1]} if short else None
-                ),
-                "value_profiles": [
-                    _profile_payload(profile)
-                    for profile in profiles.get(field, [])
-                ],
-                "candidates": candidates,
+        payload = {
+            "field": field,
+            "enum_short_circuit": (
+                {"standard": short[0], "source": short[1]} if short else None
+            ),
+            "value_profiles": [
+                _profile_payload(profile)
+                for profile in profiles.get(field, [])
+            ],
+            "candidates": candidates,
+        }
+        if nomination:
+            # 触发＝非枚举短路且词法候选无精确层命中（WS3 标定：唯一能
+            # 圈住 96.8% 缺失人口的答案无关信号）。精确层判据用候选对象
+            # 的 exact 标志，不按分数反推（词法层 jaccard 满分同为 1.0）。
+            triggered = short is None and not any(
+                candidate.exact for candidate in retrieved
+            )
+            payload["nomination"] = {
+                "triggered": triggered,
+                "value_prior": sorted(value_prior) if value_prior else [],
             }
-        )
-    return {"fields": fields_payload}, short_circuited
+        fields_payload.append(payload)
+    document: Dict[str, Any] = {"fields": fields_payload}
+    if nomination:
+        document["catalog_digest"] = render_catalog_digest(catalog)
+    return document, short_circuited
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -282,6 +333,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument(
         "--top-k", type=int, default=DEFAULT_TOP_K,
         help=f"每字段候选数上限（缺省 {DEFAULT_TOP_K}）",
+    )
+    parser.add_argument(
+        "--nomination", action="store_true",
+        help=(
+            "开启 WS3 agent 提名通道：候选单附触发标记（无精确层命中的字段）"
+            "与全量目录摘要，供宿主 agent 提名补充候选（缺省关闭）"
+        ),
     )
     args = parser.parse_args(argv)
 
@@ -315,8 +373,15 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     if not rules:
         # 全映射跳过守卫：全部已映射或属排除索引 → 成功跳过（空候选单，既有映射保留）
+        skip_document: Dict[str, Any] = {"fields": []}
+        if args.nomination:
+            try:
+                skip_catalog = standard_catalog.load_catalog()
+            except (FileNotFoundError, ValueError) as exc:
+                return _print_error("invalid_input", f"标准字段目录加载失败: {exc}")
+            skip_document["catalog_digest"] = render_catalog_digest(skip_catalog)
         output.write_text(
-            json.dumps({"fields": []}, ensure_ascii=False, indent=2) + "\n",
+            json.dumps(skip_document, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
         payload = {
@@ -335,7 +400,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _print_error("invalid_input", f"标准字段目录加载失败: {exc}")
 
     document, short_circuited = build_candidates_document(
-        rules, profiles, catalog, args.top_k
+        rules, profiles, catalog, args.top_k, nomination=args.nomination
     )
 
     output.write_text(

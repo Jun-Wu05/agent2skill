@@ -25,7 +25,8 @@ parser-skills 字段映射候选检索（`_shared/candidate_retrieval.py`）的�
 |---|---|
 | `annotations.jsonl` | 考试卷（6,982 对，冻结数据集） |
 | `build_annotations.py` | 考卷构建器（从主料再生成，稳定排序可复现） |
-| `baseline_metrics.json` | 门禁基线（全量指标 + 种子抽样门禁指标，棘轮式只升不降） |
+| `baseline_metrics.json` | 门禁基线（全量指标 + 种子抽样门禁指标 + WS3 提名回放指标，棘轮式只升不降） |
+| `nominations_recording.json` | WS3 提名录音（1,315 触发字段盲提冻结数据，门禁回放输入） |
 | `analyze_retrospective.py` | 回溯对比实验（附带，见下） |
 
 评测脚本在技能内：`skills/parser-skills/field-mapping/scripts/eval_retrieval.py`；
@@ -41,26 +42,46 @@ python tests/data/field_mapping_eval/build_annotations.py
 python skills/parser-skills/field-mapping/scripts/eval_retrieval.py `
     --annotations tests/data/field_mapping_eval/annotations.jsonl `
     --report <逐字段明细.json> `
-    --baseline-out tests/data/field_mapping_eval/baseline_metrics.json
+    --baseline-out tests/data/field_mapping_eval/baseline_metrics.json `
+    --nominations tests/data/field_mapping_eval/nominations_recording.json
 
 # 回归门禁（随全量测试跑）
 python -m pytest tests/test_candidate_retrieval_eval.py -v
 ```
 
-## 基线快照（v0.19.0 检索器 = WS1 ①②③ + WS2 值先验，2026-12-09）
+## 基线快照（v0.20.0 检索器 = WS1 ①②③ + WS2 值先验 + WS3 提名通道，2026-12-10）
+
+词法指标与 v0.19.0 逐位一致（WS3 缺省关闭、只补空不夺位）；提名回放为新增节。
 
 | 卷 | 规模 | 指标 |
 |---|---|---|
 | B 卷 无歧义（检索层） | 1,300 题 | P@10 = **0.5938**，MRR = 0.4264，P@1 = 0.3546 |
+| B 卷 + 提名回放（merged 召回） | 1,300 题 | **0.8115**（decisive 0.5453：283/519 缺失字段救回） |
 | C 卷 一词多义（召回上限） | 576 组合 | P@10 = **0.2500**，MRR = 0.1365 |
+| C 卷 + 提名回放（字段级 merged 召回） | 191 字段 | **0.7068**（decisive 0.3191：45/141 缺失字段救回） |
 | A 卷 目录自检 | 621 字段 | rank1 率 = **0.9984**（1 个失败，见已知问题） |
 | 覆盖率 | 6,982 对 | 漂移 814 对（11.66%，不计分） |
+| 提名回放 | 1,315 触发字段 | decisive 全体 **0.4970**（328/660），非法提名 **0** |
 
 版本沿革：v0.16.0（WS0 收口）B 0.5285 / C 0.2274 → v0.18.0（步骤① expansion
 归一化，`userAgent→HTTP用户代理` 修复进 Top-1）B 0.5400 / C 0.2344 →
 v0.18.1（步骤② 字符层换 2-gram Dice）B 0.5477 / C 0.2431 → v0.18.2
 （步骤③ 并列裁决键换相似度分）B 0.5731 / C 0.2517 → v0.19.0（WS2 值先验）
-B 0.5938 / C 0.2500。
+B 0.5938 / C 0.2500 → v0.20.0（WS3 提名通道，词法指标不变，merged 召回
+B 0.8115 / C 0.7068）。
+
+WS3 提名通道标定结论（票 #23，2026-12-10 用户裁决）：触发信号＝**候选单无
+精确层命中**（唯一能圈住 96.8% 缺失人口的答案无关信号——真缺失里 339 个字段
+top1 分数 ≥0.5，分数类信号圈不住）；目录摘要＝**全量按对象分组渲染**（被考
+试卷否定的票面设计：每字段按词法候选对象过滤的摘要只盖住 45.7% 的缺失答案
+且总阅读量是全量方案的 15 倍——一份配置几十个字段触发时对象并集 ≈ 全量，
+过滤只剩损失）；合并语义＝只补空不夺位（合法提名 source=agent 追加尾部）。
+**门禁口径（2026-12-10 用户裁决）＝录音回放**：11 批宿主 agent 盲提（同一
+目录摘要 + 各自批次焦点提示，无答案访问）冻结为 `nominations_recording.json`，
+门禁回放——同代码同数据分数一致，大模型提名（50 例抽样 74% 救回）只出现在
+标定与实战。decisive 定义（用户裁决「进场率」）：触发 ∧ 缺失 ∧ 答案可解析
+的字段里，答案进合并候选单的比例。天然出局：82 个黑名单答案字段 + 22 个被
+错误精确命中劫持的字段（只补空不夺位救不了，属词汇演进）。
 
 WS2 值先验标定结论（票 #24，2026-12-09 用户裁决）：探测只保留 **IP（过半去重值
 匹配 IPv4）+ 数值（全部去重值为整数）** 两类；机制为重排键在重叠数与相似度分

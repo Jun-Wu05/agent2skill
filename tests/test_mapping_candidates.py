@@ -345,6 +345,7 @@ class DocumentTest(unittest.TestCase):
                     "type",
                     "description",
                     "enum_whitelist",
+                    "source",
                 ]
             ),
         )
@@ -546,6 +547,124 @@ class CliTest(unittest.TestCase):
         )
         self.assertEqual(code, 1)
         self.assertNotEqual(code, 0)
+
+
+class NominationDocumentTest(unittest.TestCase):
+    """WS3 提名通道开单：--nomination 缺省关；开启时触发标记 + 目录摘要。
+
+    标定结论（票 #23 评论区）：触发信号＝候选单无精确层命中；目录摘要＝
+    全量按对象分组渲染（按字段对象过滤会丢一半以上答案且阅读量反增）。
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = standard_catalog.load_catalog()
+
+    def _document(self, entities, nomination=False):
+        rules = mc.collect_subrule_rules(entities)
+        return mc.build_candidates_document(
+            rules, mc.build_sample_profiles(rules), self.catalog,
+            nomination=nomination,
+        )
+
+    def _entities(self):
+        # src_address 精确命中源地址（目录英文名直查）；evtcount 无精确命中
+        return [
+            _subrule(
+                "a_子规则",
+                normalize=[norm_entry("src_address"), norm_entry("evtcount")],
+                sample='{"src_address": "1.1.1.1", "evtcount": 1}',
+            )
+        ]
+
+    def test_default_off_adds_nothing(self):
+        # 缺省关：产物无 nomination 键、无 catalog_digest——与 WS3 前逐键一致
+        document, _ = self._document(self._entities())
+        self.assertNotIn("catalog_digest", document)
+        for field in document["fields"]:
+            self.assertNotIn("nomination", field)
+
+    def test_nomination_marks_triggered_fields(self):
+        document, _ = self._document(self._entities(), nomination=True)
+        by_field = {f["field"]: f for f in document["fields"]}
+        self.assertFalse(by_field["src_address"]["nomination"]["triggered"])
+        self.assertTrue(by_field["evtcount"]["nomination"]["triggered"])
+        # 触发块带值先验（evtcount 数值样本 → 数值类型集）
+        self.assertEqual(
+            by_field["evtcount"]["nomination"]["value_prior"],
+            ["整型", "浮点数", "长整型"],
+        )
+        self.assertEqual(by_field["src_address"]["nomination"]["value_prior"], ["IP"])
+
+    def test_enum_short_circuit_not_triggered(self):
+        # 枚举短路字段自动判定，不需要提名
+        entities = [
+            _subrule(
+                "a_子规则",
+                normalize=[norm_entry("http_method")],
+                sample='{"http_method": "GET"}',
+            )
+        ]
+        document, _ = self._document(entities, nomination=True)
+        block = document["fields"][0]["nomination"]
+        self.assertFalse(block["triggered"])
+
+    def test_catalog_digest_shape(self):
+        document, _ = self._document(self._entities(), nomination=True)
+        digest = document["catalog_digest"]
+        expected_count = len([
+            f for f in self.catalog.fields
+            if f.system_property_name
+            not in standard_catalog.MAPPING_EXCLUDED_STANDARD_FIELDS
+        ])
+        self.assertEqual(digest["entry_count"], expected_count)
+        self.assertGreaterEqual(digest["object_groups"], 10)
+        lines = digest["text"].splitlines()
+        # 按对象分组（## 标头）且每条一行「中文名|英文名|类型」
+        self.assertGreater(len([l for l in lines if l.startswith("## ")]), 10)
+        entry_lines = [l for l in lines if l and not l.startswith("## ")]
+        # 多对象字段按组重复（用户名称出现在多个对象组——agent 看任一组
+        # 都要能见到它），行数 ≥ 唯一条目数
+        self.assertGreaterEqual(len(entry_lines), expected_count)
+        self.assertEqual(len(set(entry_lines)), expected_count)
+        # 黑名单字段不进摘要（与候选检索同一排除口径）
+        for banned in ("事件名称", "事件级别", "日志类型", "威胁类型"):
+            self.assertFalse(
+                any(l.startswith(banned + "|") for l in entry_lines)
+            )
+        # 抽查一条真实目录行
+        self.assertTrue(any(l.startswith("源地址|") for l in entry_lines))
+
+    def test_cli_nomination_flag_writes_digest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            subrules = tmp_path / "subrules.json"
+            subrules.write_text(
+                json.dumps(self._entities(), ensure_ascii=False), encoding="utf-8"
+            )
+            out = tmp_path / "candidates.json"
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = mc.main(["--subrules", str(subrules), "--output", str(out)])
+            self.assertEqual(code, 0)
+            document = json.loads(out.read_text(encoding="utf-8"))
+            self.assertNotIn("catalog_digest", document)
+
+            out2 = tmp_path / "candidates_nom.json"
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = mc.main(
+                    [
+                        "--subrules", str(subrules),
+                        "--output", str(out2),
+                        "--nomination",
+                    ]
+                )
+            self.assertEqual(code, 0)
+            document = json.loads(out2.read_text(encoding="utf-8"))
+            self.assertIn("catalog_digest", document)
+            by_field = {f["field"]: f for f in document["fields"]}
+            self.assertTrue(by_field["evtcount"]["nomination"]["triggered"])
 
 
 if __name__ == "__main__":

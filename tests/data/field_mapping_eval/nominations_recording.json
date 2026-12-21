@@ -1,0 +1,4413 @@
+{
+  "meta": {
+    "recorded_at": "2026-12-10",
+    "trigger": "no_exact",
+    "top_k": 10,
+    "retriever_version": "v0.19.0 (WS1 ①②③ + WS2 值先验)",
+    "note": "11 批子 agent 盲提（同一目录摘要 + 各自批次焦点提示，无答案访问）；存原始提名，回放时经 resolve_standard_field 校验与 merge_agent_candidates 合并（非法/去重/截断在生产侧同一实现）"
+  },
+  "nominations": {
+    "\"HTTP method\"": [
+      "HTTP请求方法"
+    ],
+    "\"HTTP方法\"": [
+      "HTTP请求方法"
+    ],
+    "\"action\"": [
+      "事件动作"
+    ],
+    "\"attack name\"": [
+      "威胁名称",
+      "威胁场景"
+    ],
+    "\"client IP\"": [
+      "源地址",
+      "XRI地址",
+      "XFF地址"
+    ],
+    "\"client port\"": [
+      "源端口"
+    ],
+    "\"domain name\"": [
+      "域名"
+    ],
+    "\"message\"": [
+      "事件描述",
+      "威胁描述"
+    ],
+    "\"protection type\"": [],
+    "\"server IP\"": [
+      "服务端IP"
+    ],
+    "\"server port\"": [
+      "目的端口"
+    ],
+    "\"server status code\"": [
+      "HTTP响应码"
+    ],
+    "\"severity\"": [
+      "威胁等级"
+    ],
+    "\"域名\"": [
+      "域名"
+    ],
+    "\"客户端IP\"": [
+      "源地址",
+      "XRI地址",
+      "XFF地址"
+    ],
+    "\"客户端端口\"": [
+      "源端口"
+    ],
+    "\"封禁消息\"": [
+      "事件描述",
+      "威胁信息"
+    ],
+    "\"服务器IP\"": [
+      "服务端IP"
+    ],
+    "\"服务器状态码\"": [
+      "HTTP响应码"
+    ],
+    "\"服务器端口\"": [
+      "目的端口"
+    ],
+    "\"源国家/地区\"": [
+      "源国家编码",
+      "源国家"
+    ],
+    "\"源省份/地区\"": [
+      "源省份"
+    ],
+    "\"行为\"": [
+      "事件动作"
+    ],
+    "1.a0_dst_ip": [
+      "目的地址"
+    ],
+    "1.a0_dst_port": [
+      "目的端口"
+    ],
+    "1.a0_src_ip": [
+      "源地址"
+    ],
+    "1.a0_src_port": [
+      "源端口"
+    ],
+    "10": [],
+    "11": [
+      "HTTP用户代理"
+    ],
+    "12": [
+      "事件类型"
+    ],
+    "13": [
+      "HTTP响应码"
+    ],
+    "14": [
+      "源区域",
+      "源省份",
+      "源城市"
+    ],
+    "19:24:00_SampleMD5": [
+      "文件MD5"
+    ],
+    "Agent": [
+      "HTTP用户代理"
+    ],
+    "App/Protocol": [
+      "协议"
+    ],
+    "AttackCount": [
+      "威胁数量"
+    ],
+    "AttackName(1088)": [
+      "威胁名称",
+      "病毒名称"
+    ],
+    "CaptureFile": [
+      "文件路径"
+    ],
+    "CapturePktName(1116)": [
+      "文件名称"
+    ],
+    "Category(1090)": [
+      "事件类型",
+      "威胁子类型"
+    ],
+    "Content-Length": [
+      "HTTP内容长度",
+      "HTTP请求长度"
+    ],
+    "Content-Type": [
+      "HTTP内容类型"
+    ],
+    "Cookie": [
+      "http_cookie"
+    ],
+    "Country": [
+      "国家"
+    ],
+    "DMAC": [
+      "目的MAC"
+    ],
+    "DangerLevel": [
+      "威胁等级"
+    ],
+    "Description": [
+      "事件描述",
+      "威胁描述"
+    ],
+    "Dip": [
+      "目的地址"
+    ],
+    "DstIP": [
+      "目的地址"
+    ],
+    "DstIP6": [
+      "目的地址",
+      "目的地址列表"
+    ],
+    "DstIPAddr(1007)": [
+      "目的地址"
+    ],
+    "DstIPv6Addr(1037)": [
+      "目的地址"
+    ],
+    "DstMacAddr(1022)": [
+      "目的MAC"
+    ],
+    "DstPort(1008)": [
+      "目的端口"
+    ],
+    "DstZoneName(1035)": [
+      "目的区域"
+    ],
+    "EmailTitle": [
+      "邮件主题"
+    ],
+    "Error Name": [
+      "异常代码",
+      "事件描述"
+    ],
+    "EventLevel": [
+      "威胁等级"
+    ],
+    "Evt_level": [
+      "威胁等级"
+    ],
+    "Evt_type": [
+      "事件类型"
+    ],
+    "FileName(1097)": [
+      "文件名称"
+    ],
+    "HTTP url": [
+      "URL"
+    ],
+    "HTTPVersion": [
+      "HTTP协议版本"
+    ],
+    "HitDirection(1115)": [
+      "流量方向"
+    ],
+    "HttpHost(1117)": [
+      "HTTP主机"
+    ],
+    "IP_country": [
+      "国家",
+      "源国家"
+    ],
+    "In": [
+      "入接口"
+    ],
+    "InInterface": [
+      "入接口"
+    ],
+    "Latitude": [
+      "纬度"
+    ],
+    "LoginPwd(1178)": [
+      "用户密码"
+    ],
+    "LoginUserName(1177)": [
+      "用户名称"
+    ],
+    "Longitude": [
+      "经度"
+    ],
+    "MasterIP6": [
+      "服务端IP",
+      "主机IP"
+    ],
+    "MasterPort": [
+      "监听端口",
+      "目的端口"
+    ],
+    "Matched Data": [
+      "威胁特征"
+    ],
+    "Method": [
+      "HTTP请求方法"
+    ],
+    "Module": [
+      "事件类型",
+      "模块名称"
+    ],
+    "Msg": [
+      "事件描述",
+      "威胁信息"
+    ],
+    "Origin": [
+      "http_origin"
+    ],
+    "Out": [
+      "出接口"
+    ],
+    "OutInterface": [
+      "出接口"
+    ],
+    "PayLoad(1135)": [
+      "攻击载荷"
+    ],
+    "PolicyID": [
+      "防火墙规则ID"
+    ],
+    "PolicyName": [
+      "防火墙规则",
+      "配置名称"
+    ],
+    "Recipient": [
+      "收件人"
+    ],
+    "Referer": [
+      "HTTP引用"
+    ],
+    "RequestDomain": [
+      "域名",
+      "HTTP主机"
+    ],
+    "RequestResource": [
+      "URL",
+      "HTTP请求路径"
+    ],
+    "SMAC": [
+      "源MAC"
+    ],
+    "SampleFilePath": [
+      "文件路径"
+    ],
+    "SampleName": [
+      "文件名称"
+    ],
+    "Sanity_Check_severity": [
+      "威胁等级"
+    ],
+    "SecurityType": [
+      "事件类型",
+      "威胁子类型"
+    ],
+    "Sender": [
+      "发件人"
+    ],
+    "SensorResultLevel": [
+      "威胁鉴定结果",
+      "威胁等级"
+    ],
+    "Severity(1087)": [
+      "威胁等级"
+    ],
+    "Sip": [
+      "源地址"
+    ],
+    "SlaveIP6": [
+      "主机IP",
+      "服务端IP"
+    ],
+    "SlavePort": [
+      "源端口",
+      "监听端口"
+    ],
+    "SrcArea": [
+      "源区域",
+      "源安全域"
+    ],
+    "SrcIP": [
+      "源地址"
+    ],
+    "SrcIP6": [
+      "源地址"
+    ],
+    "SrcIPAddr(1003)": [
+      "源地址"
+    ],
+    "SrcIPv6Addr(1036)": [
+      "源地址"
+    ],
+    "SrcMacAddr(1021)": [
+      "源MAC"
+    ],
+    "SrcPort(1004)": [
+      "源端口"
+    ],
+    "SrcZoneName(1025)": [
+      "源安全域",
+      "源区域"
+    ],
+    "SubCategory(1124)": [
+      "威胁子类型"
+    ],
+    "SubType": [
+      "威胁子类型",
+      "事件类型"
+    ],
+    "Subject": [
+      "邮件主题",
+      "TLS主题"
+    ],
+    "Type": [],
+    "TypicalAction": [
+      "事件动作",
+      "事件类型"
+    ],
+    "UpperLimit(1049)": [],
+    "Url": [
+      "URL"
+    ],
+    "User-Agent": [
+      "HTTP用户代理"
+    ],
+    "UserName(1113)": [
+      "用户名称"
+    ],
+    "XFF": [
+      "XFF地址"
+    ],
+    "[file": [
+      "文件路径"
+    ],
+    "accessAgent": [
+      "HTTP用户代理"
+    ],
+    "access_times": [
+      "事件计数",
+      "连接数量"
+    ],
+    "account": [
+      "用户名称",
+      "操作账号"
+    ],
+    "act": [
+      "事件动作"
+    ],
+    "act_msg": [
+      "事件描述",
+      "威胁信息"
+    ],
+    "action.text": [
+      "事件描述"
+    ],
+    "action_id": [],
+    "addr_dst": [
+      "目的地址"
+    ],
+    "addr_src": [
+      "源地址"
+    ],
+    "affect_group": [
+      "源区域",
+      "源城市"
+    ],
+    "affect_ip": [
+      "受害者地址",
+      "目的地址"
+    ],
+    "affect_os": [
+      "操作系统平台"
+    ],
+    "agent": [
+      "HTTP用户代理",
+      "蜜罐探针名称"
+    ],
+    "agent_id": [
+      "蜜罐探针ID",
+      "蜜罐ID"
+    ],
+    "agent_ip": [
+      "主机IP",
+      "服务端IP"
+    ],
+    "alarmType": [
+      "威胁子类型",
+      "事件类型"
+    ],
+    "alarm_category": [
+      "威胁子类型",
+      "事件类型"
+    ],
+    "alarm_level": [
+      "威胁等级"
+    ],
+    "alarm_severity": [
+      "威胁等级"
+    ],
+    "alarm_sip": [
+      "源地址",
+      "攻击者地址"
+    ],
+    "alarm_trigger_condition": [
+      "威胁规则内容",
+      "威胁规则名称"
+    ],
+    "alarm_type": [
+      "威胁子类型",
+      "事件类型"
+    ],
+    "alert_info.domain": [
+      "域名"
+    ],
+    "alert_info.http_refer": [
+      "HTTP引用"
+    ],
+    "alert_info.http_user_agent": [
+      "HTTP用户代理"
+    ],
+    "alert_info.request_headers": [
+      "HTTP请求头"
+    ],
+    "alert_info.response_headers": [
+      "HTTP响应头"
+    ],
+    "alert_info.rrname": [
+      "域名"
+    ],
+    "alert_info.url": [
+      "URL",
+      "HTTP请求路径"
+    ],
+    "alert_severity": [
+      "威胁等级"
+    ],
+    "alertlevel": [
+      "威胁等级"
+    ],
+    "answer_ip": [
+      "DNS响应地址",
+      "DNS响应记录"
+    ],
+    "api": [
+      "API名称"
+    ],
+    "app-protocol": [
+      "协议",
+      "应用类型"
+    ],
+    "appProtocol": [
+      "协议",
+      "应用类型"
+    ],
+    "app_category": [
+      "应用类型"
+    ],
+    "app_info": [
+      "应用名",
+      "应用类型"
+    ],
+    "app_pro": [
+      "协议",
+      "应用类型"
+    ],
+    "app_proto": [
+      "协议"
+    ],
+    "app_protocol": [
+      "协议"
+    ],
+    "appbrief_http_hostname": [
+      "HTTP主机"
+    ],
+    "appbrief_http_method": [
+      "HTTP请求方法"
+    ],
+    "appbrief_http_referer": [
+      "HTTP引用"
+    ],
+    "appbrief_http_req_content_length": [
+      "HTTP请求长度",
+      "HTTP内容长度"
+    ],
+    "appbrief_http_req_cookie": [
+      "http_cookie"
+    ],
+    "appbrief_http_req_protocol": [
+      "HTTP协议版本"
+    ],
+    "appbrief_http_resp_content_length": [
+      "HTTP内容长度"
+    ],
+    "appbrief_http_resp_content_type": [
+      "HTTP内容类型"
+    ],
+    "appbrief_http_resp_cookie": [
+      "http_setcookie",
+      "http_cookie"
+    ],
+    "appbrief_http_status": [
+      "HTTP响应码"
+    ],
+    "appbrief_http_url": [
+      "URL",
+      "HTTP请求路径"
+    ],
+    "appbrief_http_user_agent": [
+      "HTTP用户代理"
+    ],
+    "appinfo": [
+      "服务端软件版本",
+      "应用名"
+    ],
+    "application": [
+      "应用名",
+      "协议"
+    ],
+    "appproto": [
+      "协议"
+    ],
+    "ar": [
+      "攻击结果",
+      "事件结果"
+    ],
+    "args": [
+      "HTTP请求参数",
+      "命令行参数"
+    ],
+    "asset_group": [
+      "计算机组"
+    ],
+    "asset_name": [
+      "主机名称",
+      "主机IP"
+    ],
+    "assets.name": [
+      "主机名称"
+    ],
+    "atk": [
+      "威胁子类型",
+      "攻击工具"
+    ],
+    "att_ck": [
+      "ATTCK技战术名称",
+      "攻击技战术"
+    ],
+    "att_ck_all": [
+      "ATTCK技战术名称",
+      "攻击技战术"
+    ],
+    "att_tac": [
+      "ATTCK战术ID"
+    ],
+    "att_tec": [
+      "ATTCK技术ID"
+    ],
+    "attack count": [
+      "威胁数量",
+      "事件计数"
+    ],
+    "attack data": [
+      "攻击载荷"
+    ],
+    "attack-period": [
+      "攻击链阶段"
+    ],
+    "attack-type": [
+      "威胁子类型",
+      "事件类型"
+    ],
+    "attackDirection": [
+      "流量方向"
+    ],
+    "attackSource": [
+      "攻击者地址",
+      "源地址"
+    ],
+    "attack_category": [
+      "威胁子类型",
+      "事件类型"
+    ],
+    "attack_count": [
+      "威胁数量",
+      "事件计数"
+    ],
+    "attack_desc": [
+      "威胁描述"
+    ],
+    "attack_direction": [
+      "流量方向"
+    ],
+    "attack_func": [
+      "攻击链阶段",
+      "威胁场景"
+    ],
+    "attack_group": [
+      "攻击者组",
+      "APT组织名"
+    ],
+    "attack_name": [
+      "威胁名称",
+      "漏洞名称"
+    ],
+    "attack_org": [
+      "APT组织名",
+      "病毒家族"
+    ],
+    "attack_res": [
+      "攻击结果",
+      "事件结果"
+    ],
+    "attack_score": [
+      "威胁分数"
+    ],
+    "attack_sip": [
+      "攻击者地址",
+      "源地址"
+    ],
+    "attack_state": [
+      "事件状态",
+      "攻击结果"
+    ],
+    "attack_step": [
+      "攻击链阶段"
+    ],
+    "attack_steps": [
+      "攻击链阶段",
+      "威胁场景"
+    ],
+    "attack_success": [
+      "攻击结果"
+    ],
+    "attack_type_all": [
+      "威胁子类型",
+      "事件类型"
+    ],
+    "attackcontext": [
+      "威胁特征",
+      "攻击载荷"
+    ],
+    "attacked_port": [
+      "受害者端口",
+      "目的端口"
+    ],
+    "attackerIp": [
+      "攻击者地址"
+    ],
+    "attacker_addr": [
+      "攻击者地址"
+    ],
+    "attacker_city": [
+      "源城市",
+      "城市"
+    ],
+    "attacker_country": [
+      "源国家",
+      "国家"
+    ],
+    "attacker_country_code": [
+      "源国家编码",
+      "国家编码"
+    ],
+    "attacker_geoloc": [
+      "纬度",
+      "经度"
+    ],
+    "attacker_port": [
+      "攻击者端口",
+      "源端口"
+    ],
+    "attackerip": [
+      "攻击者地址"
+    ],
+    "attackers_list": [
+      "攻击者组",
+      "攻击者"
+    ],
+    "attck": [
+      "ATTCK技战术名称",
+      "ATTCK技术名称"
+    ],
+    "backdoor_link": [
+      "URL",
+      "HTTP请求路径"
+    ],
+    "base64_payload": [
+      "攻击载荷"
+    ],
+    "basic-protocol-name": [
+      "协议"
+    ],
+    "behavior_detail": [
+      "威胁特征",
+      "威胁信息"
+    ],
+    "behavior_dstip": [
+      "目的地址"
+    ],
+    "behavior_name_cn": [
+      "威胁场景",
+      "威胁名称"
+    ],
+    "behavior_name_en": [
+      "威胁场景",
+      "威胁名称"
+    ],
+    "behavior_srcip": [
+      "源地址"
+    ],
+    "behavior_type": [
+      "事件类型",
+      "威胁子类型"
+    ],
+    "botnet": [
+      "威胁名称",
+      "病毒家族"
+    ],
+    "botnet_family": [
+      "病毒家族",
+      "情报恶意家族",
+      "样本家族"
+    ],
+    "breaking_sighn": [
+      "标记"
+    ],
+    "c\ndnip": [],
+    "c_ja3": [
+      "JA3指纹"
+    ],
+    "c_ja3_md5": [
+      "JA3指纹hash"
+    ],
+    "callback_address": [
+      "域名",
+      "目的地址"
+    ],
+    "callback_label": [
+      "远控类型",
+      "异常标签"
+    ],
+    "callback_type": [
+      "远控类型"
+    ],
+    "cat": [
+      "威胁子类型",
+      "事件类型"
+    ],
+    "catOutcome": [
+      "事件结果",
+      "攻击结果"
+    ],
+    "catTechnique": [
+      "ATTCK技术名称"
+    ],
+    "cdn_server": [
+      "CDN地址"
+    ],
+    "cdn_src_addr": [
+      "源地址",
+      "CDN地址"
+    ],
+    "cdnip": [
+      "CDN地址"
+    ],
+    "cer_type": [
+      "证书类型"
+    ],
+    "characters": [
+      "威胁特征"
+    ],
+    "chatacter": [
+      "威胁特征",
+      "域名"
+    ],
+    "check_type": [],
+    "chekResultStatic": [
+      "病毒名称",
+      "威胁鉴定结果"
+    ],
+    "city": [
+      "城市"
+    ],
+    "classify": [
+      "事件类型"
+    ],
+    "client": [
+      "HTTP用户代理"
+    ],
+    "client IP": [
+      "源地址",
+      "主机IP"
+    ],
+    "client_ip": [
+      "源地址",
+      "主机IP"
+    ],
+    "client_ip_addr": [
+      "源地址",
+      "主机IP"
+    ],
+    "client_port": [
+      "源端口"
+    ],
+    "cn3": [],
+    "cname": [
+      "域名"
+    ],
+    "cnt": [
+      "事件计数",
+      "威胁数量"
+    ],
+    "collector_id": [
+      "蜜罐探针ID",
+      "主机ID"
+    ],
+    "collector_ip": [
+      "主机IP",
+      "服务端IP"
+    ],
+    "commid": [
+      "流量ID",
+      "会话ID"
+    ],
+    "conn.conn_state": [
+      "会话状态"
+    ],
+    "conn.duration": [
+      "会话持续时间"
+    ],
+    "conn.orig_bytes": [
+      "请求流量字节数"
+    ],
+    "conn.orig_pkts": [
+      "请求流量包数"
+    ],
+    "conn.resp_bytes": [
+      "响应流量字节数"
+    ],
+    "conn.resp_pkts": [
+      "响应流量包数"
+    ],
+    "contenttype": [
+      "HTTP内容类型"
+    ],
+    "cookie": [
+      "http_cookie",
+      "http_setcookie"
+    ],
+    "count_num": [
+      "事件计数"
+    ],
+    "country_name_cn": [
+      "国家"
+    ],
+    "country_name_en": [
+      "国家"
+    ],
+    "crack_account": [
+      "用户名称"
+    ],
+    "crack_success": [
+      "攻击结果",
+      "事件结果"
+    ],
+    "cs2": [
+      "威胁名称",
+      "攻击工具"
+    ],
+    "cs3Label": [],
+    "cs6": [
+      "攻击链阶段",
+      "威胁场景"
+    ],
+    "current_attack_flow": [
+      "事件计数"
+    ],
+    "current_process_md5": [
+      "进程MD5"
+    ],
+    "current_process_type": [],
+    "cveNAME": [
+      "漏洞名称"
+    ],
+    "cve_list": [
+      "漏洞ID列表"
+    ],
+    "cvename": [
+      "漏洞名称",
+      "威胁名称"
+    ],
+    "d_group": [
+      "计算机组"
+    ],
+    "data": [
+      "流量数据"
+    ],
+    "data.basic_info.cookie": [
+      "http_cookie",
+      "http_setcookie"
+    ],
+    "data.basic_info.destination_mac": [
+      "目的MAC"
+    ],
+    "data.basic_info.host": [
+      "HTTP主机",
+      "主机名称"
+    ],
+    "data.basic_info.method": [
+      "HTTP请求方法"
+    ],
+    "data.basic_info.referer": [
+      "HTTP引用"
+    ],
+    "data.basic_info.response_content_type": [
+      "HTTP内容类型"
+    ],
+    "data.basic_info.source_mac": [
+      "源MAC"
+    ],
+    "data.basic_info.status_code": [
+      "HTTP响应码"
+    ],
+    "data.basic_info.url": [
+      "HTTP请求路径",
+      "URL"
+    ],
+    "data.basic_info.user_agent": [
+      "HTTP用户代理"
+    ],
+    "data.basic_info.xff": [
+      "XFF地址列表",
+      "XFF地址"
+    ],
+    "data.category": [
+      "事件类型",
+      "威胁子类型"
+    ],
+    "data.description": [
+      "事件描述",
+      "威胁描述"
+    ],
+    "data.http_info.req_len": [
+      "HTTP请求长度"
+    ],
+    "data.http_info.res_len": [
+      "HTTP内容长度"
+    ],
+    "data.net_info.attacker_ip": [
+      "攻击者地址"
+    ],
+    "data.net_info.attacker_location": [
+      "源区域",
+      "源国家"
+    ],
+    "data.net_info.attacker_port": [
+      "攻击者端口"
+    ],
+    "data.net_info.dest_ip": [
+      "目的地址"
+    ],
+    "data.net_info.dip": [
+      "目的地址"
+    ],
+    "data.net_info.dport": [
+      "目的端口"
+    ],
+    "data.net_info.real_ip": [
+      "XRI地址",
+      "源地址"
+    ],
+    "data.net_info.sip": [
+      "源地址"
+    ],
+    "data.net_info.source_ip": [
+      "源地址"
+    ],
+    "data.net_info.sport": [
+      "源端口"
+    ],
+    "data.net_info.victim_location": [
+      "目的区域",
+      "目的国家"
+    ],
+    "data.request": [
+      "原始请求数据"
+    ],
+    "data.request.body": [
+      "HTTP请求体",
+      "原始请求数据"
+    ],
+    "data.request.headers": [
+      "HTTP请求头"
+    ],
+    "data.request.headers.Host": [
+      "HTTP主机"
+    ],
+    "data.request.headers.User-Agent": [
+      "HTTP用户代理"
+    ],
+    "data.request.method": [
+      "HTTP请求方法"
+    ],
+    "data.request.path": [
+      "HTTP请求路径",
+      "URL"
+    ],
+    "data.request.sourceIP": [
+      "源地址"
+    ],
+    "data.response": [
+      "原始响应数据",
+      "HTTP响应体"
+    ],
+    "data.response.body": [
+      "HTTP响应体"
+    ],
+    "data.response.statusCode": [
+      "HTTP响应码"
+    ],
+    "data.rule_info.category": [
+      "威胁子类型",
+      "威胁场景"
+    ],
+    "data.rule_info.description": [
+      "威胁描述",
+      "事件描述"
+    ],
+    "data.rule_info.matrix_id": [
+      "威胁规则ID",
+      "威胁规则ID列表"
+    ],
+    "data.rule_info.severity": [
+      "威胁等级"
+    ],
+    "data.rule_info.suggestion": [
+      "威胁处置建议"
+    ],
+    "data.severity": [
+      "威胁等级"
+    ],
+    "data.tac_tec": [
+      "ATTCK技战术名称",
+      "攻击技战术"
+    ],
+    "dataType": [
+      "事件类型"
+    ],
+    "datatype": [
+      "威胁子类型",
+      "事件类型"
+    ],
+    "dcity": [
+      "目的城市"
+    ],
+    "dcity_name": [
+      "目的省份",
+      "目的城市"
+    ],
+    "dcountry": [
+      "目的国家",
+      "国家"
+    ],
+    "dcountry_name": [
+      "目的国家",
+      "国家"
+    ],
+    "ddev": [
+      "设备名称"
+    ],
+    "ddos_alg": [
+      "事件动作"
+    ],
+    "ddos_name": [
+      "威胁名称"
+    ],
+    "ddosraylog.c_country": [
+      "源国家",
+      "源国家编码"
+    ],
+    "ddosraylog.c_province": [
+      "源省份"
+    ],
+    "ddosraylog.count": [
+      "事件计数"
+    ],
+    "ddosraylog.r_action": [
+      "事件动作"
+    ],
+    "ddosraylog.r_cdnip": [
+      "CDN地址"
+    ],
+    "ddosraylog.r_device": [
+      "设备名称"
+    ],
+    "ddosraylog.r_dip_s": [
+      "目的地址"
+    ],
+    "ddosraylog.r_dport": [
+      "目的端口"
+    ],
+    "ddosraylog.r_hostname": [
+      "主机名称",
+      "主机IP"
+    ],
+    "ddosraylog.r_methord": [
+      "HTTP请求方法"
+    ],
+    "ddosraylog.r_protocol_name": [
+      "协议"
+    ],
+    "ddosraylog.r_sip_s": [
+      "源地址"
+    ],
+    "ddosraylog.r_sport": [
+      "源端口"
+    ],
+    "ddosraylog.r_type_name": [
+      "威胁子类型",
+      "威胁名称"
+    ],
+    "ddosraylog.r_url": [
+      "URL",
+      "HTTP请求路径"
+    ],
+    "ddosraylog.r_xffip": [
+      "XFF地址"
+    ],
+    "def_port": [
+      "目的端口",
+      "监听端口"
+    ],
+    "defender": [
+      "威胁检测引擎名称",
+      "事件源"
+    ],
+    "defense_method": [
+      "事件动作",
+      "威胁处置建议"
+    ],
+    "destAddress": [
+      "目的地址"
+    ],
+    "destGeoCity": [
+      "目的城市"
+    ],
+    "destGeoCountry": [
+      "目的国家"
+    ],
+    "destHostName": [
+      "目的主机名称"
+    ],
+    "destMacAddress": [
+      "目的MAC"
+    ],
+    "destPort": [
+      "目的端口"
+    ],
+    "destSecurityZone": [
+      "目的区域"
+    ],
+    "dest_assets.name": [
+      "计算机组",
+      "目的主机名称"
+    ],
+    "dest_ip": [
+      "目的地址"
+    ],
+    "dest_port": [
+      "目的端口"
+    ],
+    "destaddr": [
+      "目的地址"
+    ],
+    "destination-ip": [
+      "目的地址"
+    ],
+    "destination-port": [
+      "目的端口"
+    ],
+    "destination.ip": [
+      "目的地址"
+    ],
+    "destination.mac": [
+      "目的MAC"
+    ],
+    "destination.port": [
+      "目的端口"
+    ],
+    "destinationIp": [
+      "目的地址"
+    ],
+    "destinationMac": [
+      "目的MAC"
+    ],
+    "destinationPort": [
+      "目的端口"
+    ],
+    "destport": [
+      "目的端口"
+    ],
+    "destregion": [
+      "目的区域",
+      "目的国家"
+    ],
+    "detail.alert.signature": [
+      "威胁规则名称",
+      "威胁名称"
+    ],
+    "detail.app_proto": [
+      "协议"
+    ],
+    "detail.attackStage": [
+      "攻击链阶段",
+      "威胁场景"
+    ],
+    "detail.attack_state": [
+      "攻击链阶段",
+      "威胁场景"
+    ],
+    "detail.attacker_ip": [
+      "攻击者地址"
+    ],
+    "detail.destIP": [
+      "目的地址"
+    ],
+    "detail.destPort": [
+      "目的端口"
+    ],
+    "detail.direction": [
+      "流量方向"
+    ],
+    "detail.dns.answer.ioc_detect_ip": [
+      "DNS响应地址",
+      "IOC值"
+    ],
+    "detail.dns.answer.rrname": [
+      "域名",
+      "DNS响应记录"
+    ],
+    "detail.dst_ip": [
+      "目的地址"
+    ],
+    "detail.fileinfo.md5": [
+      "文件MD5"
+    ],
+    "detail.fileinfo.size": [
+      "文件大小"
+    ],
+    "detail.flow.bytes_toclient": [
+      "响应流量字节数"
+    ],
+    "detail.flow.bytes_toserver": [
+      "请求流量字节数"
+    ],
+    "detail.flow.pkts_toclient": [
+      "响应流量包数"
+    ],
+    "detail.flow.pkts_toserver": [
+      "请求流量包数"
+    ],
+    "detail.http.http_refer": [
+      "HTTP引用"
+    ],
+    "detail.http.http_request_body": [
+      "HTTP请求体"
+    ],
+    "detail.http.http_request_header": [
+      "HTTP请求头",
+      "原始请求数据"
+    ],
+    "detail.http.http_response_body": [
+      "HTTP响应体"
+    ],
+    "detail.http.http_response_header": [
+      "HTTP响应头",
+      "原始响应数据"
+    ],
+    "detail.http.res_ctype": [
+      "HTTP内容类型"
+    ],
+    "detail.http.status": [
+      "HTTP响应码"
+    ],
+    "detail.http.url": [
+      "URL",
+      "HTTP请求路径"
+    ],
+    "detail.http.xff": [
+      "XFF地址",
+      "XFF地址列表"
+    ],
+    "detail.ioc": [
+      "IOC值"
+    ],
+    "detail.ioc_plaintext": [
+      "IOC值",
+      "域名"
+    ],
+    "detail.ioc_tags": [
+      "威胁子类型",
+      "情报恶意家族",
+      "威胁特征列表"
+    ],
+    "detail.name": [
+      "威胁名称",
+      "事件摘要"
+    ],
+    "detail.proto": [
+      "协议"
+    ],
+    "detail.score": [
+      "威胁分数"
+    ],
+    "detail.severity": [
+      "威胁等级"
+    ],
+    "detail.srcIP": [
+      "源地址"
+    ],
+    "detail.src_ip": [
+      "源地址"
+    ],
+    "detail.suggestion": [
+      "威胁处置建议"
+    ],
+    "detail.type": [
+      "事件类型"
+    ],
+    "detail.virus_name": [
+      "病毒名称"
+    ],
+    "detail.virus_type": [
+      "威胁子类型",
+      "病毒家族"
+    ],
+    "detail_hit_rule_name": [
+      "威胁规则名称"
+    ],
+    "detail_process_name": [
+      "进程名称",
+      "目标进程名称"
+    ],
+    "detail_process_tree": [
+      "进程树"
+    ],
+    "detected ip": [
+      "攻击者地址",
+      "受害者地址"
+    ],
+    "detection_tag": [
+      "事件标签",
+      "威胁特征列表"
+    ],
+    "deviceDirection": [
+      "流量方向"
+    ],
+    "deviceIp": [
+      "主机IP",
+      "服务端IP"
+    ],
+    "deviceMac": [
+      "设备MAC地址",
+      "主机MAC地址"
+    ],
+    "deviceName": [
+      "设备名称"
+    ],
+    "deviceProductType": [],
+    "deviceReceiveFlow": [
+      "响应流量",
+      "响应流量字节数"
+    ],
+    "deviceSendFlow": [
+      "请求流量",
+      "请求流量字节数"
+    ],
+    "device_name": [
+      "设备名称"
+    ],
+    "devicename": [
+      "设备名称"
+    ],
+    "dgeo": [
+      "目的区域",
+      "目的国家"
+    ],
+    "dhost": [
+      "目的地址",
+      "主机IP"
+    ],
+    "digest": [
+      "认证消息"
+    ],
+    "dip": [
+      "目的地址"
+    ],
+    "dip_addr": [
+      "目的区域"
+    ],
+    "dip_region": [
+      "目的区域"
+    ],
+    "dipv6": [
+      "目的地址"
+    ],
+    "direction": [
+      "流量方向"
+    ],
+    "dmac": [
+      "目的MAC"
+    ],
+    "dns.answers": [
+      "DNS响应地址",
+      "DNS响应记录"
+    ],
+    "dns.qtype_name": [
+      "DNS查询类型"
+    ],
+    "dns.query": [
+      "域名"
+    ],
+    "dns_flags_rcode": [
+      "DNS返回码"
+    ],
+    "dns_ip": [
+      "DNS响应地址"
+    ],
+    "dns_payload": [
+      "流量数据"
+    ],
+    "dns_record": [
+      "DNS响应记录",
+      "DNS响应地址"
+    ],
+    "dns_sip": [
+      "源地址",
+      "DNS响应地址"
+    ],
+    "dolog_count": [
+      "事件计数"
+    ],
+    "domain": [
+      "域名"
+    ],
+    "domains": [
+      "域名"
+    ],
+    "dport": [
+      "目的端口"
+    ],
+    "dpt": [
+      "目的端口"
+    ],
+    "dregion_name": [
+      "目的城市",
+      "目的区域"
+    ],
+    "dst": [
+      "目的地址"
+    ],
+    "dst_addr": [
+      "目的地址"
+    ],
+    "dst_addr_v4": [
+      "目的地址"
+    ],
+    "dst_country_name": [
+      "目的国家"
+    ],
+    "dst_geo": [
+      "目的区域"
+    ],
+    "dst_int": [
+      "出接口"
+    ],
+    "dst_ip": [
+      "目的地址"
+    ],
+    "dst_ip_city": [
+      "目的城市"
+    ],
+    "dst_ip_country": [
+      "目的国家"
+    ],
+    "dst_ip_country_code": [
+      "目的国家编码"
+    ],
+    "dst_ip_geoloc": [
+      "纬度",
+      "经度"
+    ],
+    "dst_ip_v6": [
+      "目的地址"
+    ],
+    "dstintf": [
+      "出接口"
+    ],
+    "dstip": [
+      "目的地址"
+    ],
+    "dvchost": [
+      "主机名称",
+      "设备名称"
+    ],
+    "dvcmac": [
+      "设备MAC地址",
+      "主机MAC地址"
+    ],
+    "effective": [
+      "攻击结果",
+      "事件结果"
+    ],
+    "email.email_body": [
+      "邮件正文"
+    ],
+    "email.from": [
+      "发件人"
+    ],
+    "email.msg_id": [
+      "邮件ID"
+    ],
+    "email.subject": [
+      "邮件主题"
+    ],
+    "email_title": [
+      "邮件主题"
+    ],
+    "email_to": [
+      "收件人"
+    ],
+    "enentCout": [
+      "事件计数"
+    ],
+    "event-name": [
+      "事件类型"
+    ],
+    "event.client_id": [
+      "主机ID"
+    ],
+    "event.client_name": [
+      "主机名称",
+      "源主机名称"
+    ],
+    "event.detection": [
+      "威胁名称",
+      "事件描述"
+    ],
+    "event.detection_val": [
+      "威胁特征"
+    ],
+    "event.group_name": [
+      "计算机组",
+      "用户组名称"
+    ],
+    "event.ip_addr": [
+      "主机IP",
+      "源地址",
+      "目的地址"
+    ],
+    "event.mac": [
+      "主机MAC地址",
+      "设备MAC地址"
+    ],
+    "event_act": [
+      "事件动作"
+    ],
+    "event_action1": [
+      "事件动作"
+    ],
+    "event_level": [
+      "威胁等级"
+    ],
+    "event_level_name": [
+      "威胁等级"
+    ],
+    "event_msg": [
+      "事件描述",
+      "事件内容"
+    ],
+    "event_n": [
+      "事件计数",
+      "事件索引"
+    ],
+    "event_name": [
+      "事件类型",
+      "威胁名称"
+    ],
+    "event_risk_level": [
+      "威胁等级"
+    ],
+    "event_risk_type": [
+      "威胁子类型",
+      "威胁名称"
+    ],
+    "event_solution": [
+      "威胁处置建议"
+    ],
+    "event_source": [
+      "事件源"
+    ],
+    "event_str": [
+      "事件类型",
+      "事件描述"
+    ],
+    "event_threat_type": [
+      "威胁名称",
+      "威胁子类型"
+    ],
+    "evenv_content": [
+      "事件内容",
+      "事件动作"
+    ],
+    "evilTa g": [
+      "事件标签",
+      "威胁特征列表"
+    ],
+    "evtcount": [
+      "事件计数"
+    ],
+    "exhaustion_type": [
+      "威胁子类型",
+      "事件类型"
+    ],
+    "exploited_host": [
+      "受害者数量"
+    ],
+    "f_name": [
+      "文件名称"
+    ],
+    "families": [
+      "病毒家族",
+      "情报恶意家族",
+      "样本家族"
+    ],
+    "field28": [
+      "源地址",
+      "目的地址"
+    ],
+    "field33": [
+      "威胁等级"
+    ],
+    "field34": [
+      "威胁等级"
+    ],
+    "field35": [
+      "流量方向"
+    ],
+    "field36": [
+      "原始请求数据",
+      "HTTP请求内容"
+    ],
+    "field40": [
+      "HTTP响应体",
+      "原始响应数据"
+    ],
+    "field46": [],
+    "file.md5": [
+      "文件MD5"
+    ],
+    "file.package": [
+      "文件类型",
+      "文件后缀名"
+    ],
+    "file.sha256": [
+      "文件SHA256"
+    ],
+    "file.ssdeep": [
+      "文件HASH值"
+    ],
+    "file2": [
+      "文件内容",
+      "攻击载荷"
+    ],
+    "fileId": [
+      "文件ID"
+    ],
+    "find_type": [],
+    "fingerprint": [
+      "威胁特征",
+      "TLS指纹"
+    ],
+    "flag": [
+      "TCP标志"
+    ],
+    "flags": [
+      "TCP标志"
+    ],
+    "flow": [
+      "流量ID"
+    ],
+    "flow.bytes_toclient": [
+      "响应流量字节数"
+    ],
+    "flow.bytes_toserver": [
+      "请求流量字节数"
+    ],
+    "flow.pkts_toclient": [
+      "响应流量包数"
+    ],
+    "flow.pkts_toserver": [
+      "请求流量包数"
+    ],
+    "flowTotal": [
+      "请求流量字节数",
+      "响应流量字节数",
+      "流量数据"
+    ],
+    "flow_source": [],
+    "fname": [
+      "文件名称"
+    ],
+    "forwardedfor": [
+      "XFF地址",
+      "XFF地址列表"
+    ],
+    "from": [
+      "发件人"
+    ],
+    "from_where": [
+      "源区域",
+      "源城市"
+    ],
+    "fsize": [
+      "文件大小"
+    ],
+    "fw_name": [
+      "设备名称"
+    ],
+    "geo_data.City": [
+      "城市"
+    ],
+    "geo_data.Country": [
+      "国家"
+    ],
+    "geo_data.ISO2": [
+      "国家编码"
+    ],
+    "geo_data.Latitude": [
+      "纬度"
+    ],
+    "geo_data.Longitude": [
+      "经度"
+    ],
+    "geo_data.Province": [
+      "省份"
+    ],
+    "geo_location": [
+      "国家编码",
+      "国家"
+    ],
+    "grade": [
+      "威胁等级",
+      "邮件威胁等级"
+    ],
+    "group_name": [
+      "计算机组",
+      "用户组名称"
+    ],
+    "happen_number": [
+      "事件计数",
+      "威胁数量"
+    ],
+    "hazard_level": [
+      "威胁等级",
+      "威胁分数",
+      "文件云查等级"
+    ],
+    "hijack_object": [
+      "攻击者地址",
+      "受害者地址"
+    ],
+    "hijack_resource": [
+      "文件名称"
+    ],
+    "hit_count": [
+      "事件计数",
+      "威胁数量"
+    ],
+    "hit_data": [
+      "原始信息",
+      "事件内容"
+    ],
+    "hit_rule": [
+      "威胁规则名称",
+      "威胁规则内容"
+    ],
+    "hole_id": [
+      "漏洞ID列表"
+    ],
+    "host_id": [
+      "主机ID"
+    ],
+    "host_raw": [
+      "HTTP主机",
+      "域名"
+    ],
+    "host_state": [
+      "攻击结果",
+      "事件状态"
+    ],
+    "http.client_header_names": [
+      "HTTP请求头"
+    ],
+    "http.content_type": [
+      "HTTP内容类型"
+    ],
+    "http.method": [
+      "HTTP请求方法"
+    ],
+    "http.referrer": [
+      "HTTP引用"
+    ],
+    "http.resp_version": [
+      "HTTP协议版本",
+      "服务端协议版本"
+    ],
+    "http.status_code": [
+      "HTTP响应码"
+    ],
+    "http.status_msg": [
+      "事件结果"
+    ],
+    "http.user_agent": [
+      "HTTP用户代理"
+    ],
+    "http.version": [
+      "HTTP协议版本"
+    ],
+    "http.xff": [
+      "XFF地址",
+      "XFF地址列表"
+    ],
+    "httpVersion": [
+      "HTTP协议版本"
+    ],
+    "http_args": [
+      "HTTP请求参数"
+    ],
+    "http_detail": [
+      "事件描述",
+      "HTTP请求内容"
+    ],
+    "http_domain": [
+      "域名",
+      "HTTP主机"
+    ],
+    "http_msgbody0": [
+      "HTTP请求体",
+      "HTTP请求内容"
+    ],
+    "http_msgbody1": [
+      "HTTP响应体",
+      "HTTP响应内容"
+    ],
+    "http_msghead0": [
+      "HTTP请求头"
+    ],
+    "http_msghead1": [
+      "HTTP响应头"
+    ],
+    "http_req.PROCOTOL": [
+      "HTTP协议版本"
+    ],
+    "http_req.REQUEST_BODY_RAW": [
+      "HTTP请求体",
+      "原始请求数据"
+    ],
+    "http_req.REQUEST_HEADERS_RAW": [
+      "HTTP请求头",
+      "原始请求数据"
+    ],
+    "http_req.REQUEST_METHOD": [
+      "HTTP请求方法"
+    ],
+    "http_req_body": [
+      "HTTP请求体"
+    ],
+    "http_req_hdr": [
+      "HTTP请求头"
+    ],
+    "http_req_header": [
+      "HTTP请求头",
+      "原始请求数据"
+    ],
+    "http_res_body": [
+      "HTTP响应体"
+    ],
+    "http_res_header": [
+      "HTTP响应头"
+    ],
+    "http_resp_body": [
+      "HTTP响应体"
+    ],
+    "http_resp_hdr": [
+      "HTTP响应头"
+    ],
+    "http_rsp": [
+      "HTTP响应内容",
+      "原始响应数据"
+    ],
+    "http_url": [
+      "URL"
+    ],
+    "http_useragent": [
+      "HTTP用户代理"
+    ],
+    "icmp.downstream_pktnum": [
+      "响应流量包数"
+    ],
+    "icmp.upstream_pktlen": [
+      "请求流量字节数",
+      "ICMP请求长度"
+    ],
+    "icmp.upstream_pktnum": [
+      "请求流量包数"
+    ],
+    "icmp_type": [
+      "ICMP请求类型",
+      "ICMP返回类型"
+    ],
+    "ifname-inside": [
+      "入接口"
+    ],
+    "in_if_name": [
+      "入接口"
+    ],
+    "info": [
+      "原始信息",
+      "事件内容"
+    ],
+    "ininterface": [
+      "入接口"
+    ],
+    "interfaceName": [
+      "入接口",
+      "出接口"
+    ],
+    "internal_ip": [
+      "主机IP",
+      "源地址"
+    ],
+    "ip_city_code": [
+      "城市",
+      "省份"
+    ],
+    "ip_client": [
+      "源地址"
+    ],
+    "ip_country_code": [
+      "国家编码"
+    ],
+    "ip_country_id1": [
+      "国家编码"
+    ],
+    "ip_country_id2": [
+      "国家编码"
+    ],
+    "ip_location": [
+      "源区域"
+    ],
+    "ip_owner": [
+      "机构名称",
+      "组织名称"
+    ],
+    "ip_protocol": [
+      "协议"
+    ],
+    "iplist": [
+      "源地址列表",
+      "目的地址列表",
+      "主机IP列表"
+    ],
+    "ipproto": [
+      "协议"
+    ],
+    "killChain": [
+      "攻击链阶段"
+    ],
+    "kill_chain": [
+      "攻击链阶段"
+    ],
+    "kill_chain_all": [
+      "攻击链阶段"
+    ],
+    "kill_chain_phase": [
+      "攻击链阶段"
+    ],
+    "killer_chain": [
+      "攻击链阶段"
+    ],
+    "label": [
+      "事件标签",
+      "异常标签"
+    ],
+    "latitude": [
+      "纬度"
+    ],
+    "local_ip": [
+      "源地址",
+      "主机IP"
+    ],
+    "local_port": [
+      "源端口",
+      "监听端口"
+    ],
+    "locale_dst": [
+      "目的区域"
+    ],
+    "locale_src": [
+      "源区域"
+    ],
+    "log type": [
+      "协议",
+      "事件类型"
+    ],
+    "logSessionId": [
+      "会话ID",
+      "登录ID"
+    ],
+    "logType": [
+      "事件类型"
+    ],
+    "login": [
+      "用户名称",
+      "登录ID"
+    ],
+    "login_ip": [
+      "源地址"
+    ],
+    "login_password": [
+      "用户密码"
+    ],
+    "login_port": [
+      "源端口",
+      "目的端口"
+    ],
+    "login_result": [
+      "事件结果"
+    ],
+    "login_ret": [
+      "事件结果"
+    ],
+    "login_status": [
+      "事件结果",
+      "会话状态"
+    ],
+    "login_user": [
+      "用户名称"
+    ],
+    "logtype": [
+      "事件类型"
+    ],
+    "longitude": [
+      "经度"
+    ],
+    "m_dip": [
+      "目的地址",
+      "目的nat转换地址"
+    ],
+    "m_sip": [
+      "源地址",
+      "源nat转换地址"
+    ],
+    "machine_ip": [
+      "主机IP",
+      "源地址"
+    ],
+    "mail_recver": [
+      "收件人"
+    ],
+    "md5": [
+      "文件MD5",
+      "IOC_MD5值",
+      "进程MD5"
+    ],
+    "message.action": [
+      "事件动作"
+    ],
+    "message.dstIp": [
+      "目的地址"
+    ],
+    "message.name": [
+      "威胁名称",
+      "事件摘要",
+      "漏洞名称"
+    ],
+    "message.severity": [
+      "威胁等级",
+      "威胁分数"
+    ],
+    "message.srcIp": [
+      "源地址"
+    ],
+    "message.type": [
+      "事件类型"
+    ],
+    "message_type": [
+      "事件类型"
+    ],
+    "method_name": [
+      "HTTP请求方法"
+    ],
+    "module_file_name": [
+      "模块名称",
+      "文件名称"
+    ],
+    "module_file_path": [
+      "模块路径",
+      "文件路径"
+    ],
+    "module_file_size": [
+      "模块大小",
+      "文件大小"
+    ],
+    "msg_id": [
+      "事件索引",
+      "SMB消息id"
+    ],
+    "nAttackCount": [
+      "威胁数量",
+      "事件计数"
+    ],
+    "nAttackType": [
+      "事件类型",
+      "威胁子类型"
+    ],
+    "nLevel": [
+      "威胁等级",
+      "威胁分数"
+    ],
+    "nSid": [
+      "会话ID",
+      "用户SID",
+      "域SID"
+    ],
+    "net": [
+      "流量数据",
+      "原始信息"
+    ],
+    "net.bytes_toclient": [
+      "响应流量字节数"
+    ],
+    "net.bytes_toserver": [
+      "请求流量字节数"
+    ],
+    "net.dest_ip": [
+      "目的地址",
+      "服务端IP"
+    ],
+    "net.dest_port": [
+      "目的端口"
+    ],
+    "net.dns.rcode": [
+      "DNS返回码"
+    ],
+    "net.dns.rdata": [
+      "DNS终节点响应"
+    ],
+    "net.dns.rrname": [
+      "域名"
+    ],
+    "net.dns.rrtype": [
+      "DNS查询类型",
+      "DNS响应类型"
+    ],
+    "net.flow.bytes_toclient": [
+      "响应流量字节数"
+    ],
+    "net.flow.bytes_toserver": [
+      "请求流量字节数"
+    ],
+    "net.flow.pkts_toclient": [
+      "响应流量包数"
+    ],
+    "net.flow.pkts_toserver": [
+      "请求流量包数"
+    ],
+    "net.http": [
+      "HTTP请求内容",
+      "原始请求数据"
+    ],
+    "net.http.method": [
+      "HTTP请求方法"
+    ],
+    "net.http.reqs_content_length": [
+      "HTTP请求长度",
+      "HTTP内容长度"
+    ],
+    "net.http.reqs_header": [
+      "HTTP请求头"
+    ],
+    "net.http.reqs_host": [
+      "HTTP主机"
+    ],
+    "net.http.reqs_line": [
+      "HTTP请求内容",
+      "原始请求数据"
+    ],
+    "net.http.reqs_user_agent": [
+      "HTTP用户代理"
+    ],
+    "net.http.resp_content_length": [
+      "HTTP内容长度"
+    ],
+    "net.http.resp_header": [
+      "HTTP响应头"
+    ],
+    "net.http.resp_set_cookie": [
+      "http_setcookie",
+      "http_cookie"
+    ],
+    "net.http.status": [
+      "HTTP响应码"
+    ],
+    "net.http.url": [
+      "URL"
+    ],
+    "net.http_xff": [
+      "XFF地址"
+    ],
+    "net.pkts_toclient": [
+      "响应流量包数"
+    ],
+    "net.pkts_toserver": [
+      "请求流量包数"
+    ],
+    "net.pop3.from": [
+      "发件人"
+    ],
+    "net.pop3.pass": [
+      "用户密码"
+    ],
+    "net.pop3.status": [
+      "事件结果",
+      "会话状态"
+    ],
+    "net.pop3.subject": [
+      "邮件主题"
+    ],
+    "net.pop3.to": [
+      "收件人"
+    ],
+    "net.pop3.user": [
+      "用户名称"
+    ],
+    "net.real_src_ip": [
+      "源地址",
+      "XRI地址"
+    ],
+    "net.src_ip": [
+      "源地址"
+    ],
+    "net.type": [
+      "协议",
+      "事件类型"
+    ],
+    "new_name": [
+      "新文件名称",
+      "对象新名称"
+    ],
+    "node": [
+      "主机名称",
+      "设备名称"
+    ],
+    "op_msg": [
+      "操作类型",
+      "事件动作"
+    ],
+    "operate_system": [
+      "操作系统版本",
+      "操作系统平台"
+    ],
+    "organizations": [
+      "组织名称",
+      "机构名称"
+    ],
+    "orig_name": [
+      "进程文件原始名称",
+      "旧文件名称"
+    ],
+    "origin.bulletin": [
+      "威胁处置建议",
+      "威胁描述"
+    ],
+    "origin.detail_info": [
+      "威胁描述",
+      "威胁信息"
+    ],
+    "origin.dip": [
+      "目的地址"
+    ],
+    "origin.dns_arecord": [
+      "DNS响应地址",
+      "DNS响应记录"
+    ],
+    "origin.dns_type": [
+      "DNS查询类型",
+      "DNS响应类型"
+    ],
+    "origin.dport": [
+      "目的端口"
+    ],
+    "origin.file_direction": [
+      "流量方向",
+      "文件目录"
+    ],
+    "origin.malicious_family": [
+      "情报恶意家族",
+      "病毒家族"
+    ],
+    "origin.proto": [
+      "协议"
+    ],
+    "origin.rule_name": [
+      "威胁规则名称"
+    ],
+    "origin.sip": [
+      "源地址"
+    ],
+    "origin.solution": [
+      "威胁处置建议"
+    ],
+    "origin.sport": [
+      "源端口"
+    ],
+    "origin.vuln_name": [
+      "漏洞名称"
+    ],
+    "origin_area": [
+      "源区域",
+      "源国家"
+    ],
+    "origin_ip": [
+      "源地址",
+      "攻击者地址"
+    ],
+    "origin_ip_location.city": [
+      "源城市"
+    ],
+    "origin_ip_location.code": [
+      "源国家编码",
+      "国家编码"
+    ],
+    "origin_ip_location.country": [
+      "源国家"
+    ],
+    "origin_ip_location.desc": [
+      "源区域",
+      "源城市"
+    ],
+    "origin_ip_location.latitude": [
+      "纬度"
+    ],
+    "origin_ip_location.longitude": [
+      "经度"
+    ],
+    "origin_ip_tags": [
+      "标记",
+      "事件标签"
+    ],
+    "out_addr": [
+      "目的地址",
+      "源地址"
+    ],
+    "packet_data": [
+      "流量数据"
+    ],
+    "parameter": [
+      "HTTP请求参数",
+      "命令行参数"
+    ],
+    "parent_process_cmdline": [
+      "父进程命令行"
+    ],
+    "parent_process_name": [
+      "父进程名称"
+    ],
+    "parent_process_pid": [
+      "父进程pid"
+    ],
+    "passwd": [
+      "用户密码"
+    ],
+    "password": [
+      "用户密码"
+    ],
+    "payload.packet_data": [
+      "流量数据"
+    ],
+    "payload.req_body": [
+      "HTTP请求体"
+    ],
+    "payload.req_header": [
+      "HTTP请求头",
+      "原始请求数据"
+    ],
+    "payload.rsp_body": [
+      "HTTP响应体"
+    ],
+    "payload.rsp_header": [
+      "HTTP响应头"
+    ],
+    "phase": [
+      "攻击链阶段"
+    ],
+    "physical_path": [
+      "URL",
+      "文件路径"
+    ],
+    "pkt_id": [
+      "流量ID"
+    ],
+    "policy name": [
+      "威胁规则名称",
+      "进程缓解策略名称"
+    ],
+    "policy-id": [
+      "防火墙规则ID",
+      "威胁规则ID"
+    ],
+    "policy-name": [
+      "威胁规则名称",
+      "进程缓解策略名称"
+    ],
+    "policy_id": [
+      "防火墙规则ID",
+      "威胁规则ID"
+    ],
+    "policy_name": [
+      "威胁规则名称",
+      "进程缓解策略名称"
+    ],
+    "policyid": [
+      "防火墙规则ID",
+      "威胁规则ID"
+    ],
+    "policyname": [
+      "威胁规则名称",
+      "进程缓解策略名称"
+    ],
+    "port_dst": [
+      "目的端口"
+    ],
+    "port_src": [
+      "源端口"
+    ],
+    "post": [
+      "HTTP请求方法"
+    ],
+    "pri": [
+      "威胁等级"
+    ],
+    "priority": [
+      "威胁等级"
+    ],
+    "process_command_line": [
+      "进程命令行"
+    ],
+    "process_id": [
+      "进程pid",
+      "目标进程PID"
+    ],
+    "process_name": [
+      "进程名称"
+    ],
+    "process_path": [
+      "进程路径"
+    ],
+    "process_tree": [
+      "进程树"
+    ],
+    "profile": [
+      "配置名称",
+      "配置类型"
+    ],
+    "proto_content.http.http_request_header": [
+      "HTTP请求头"
+    ],
+    "proto_content.http.http_response_body": [
+      "HTTP响应体"
+    ],
+    "proto_content.http.http_response_header": [
+      "HTTP响应头"
+    ],
+    "proto_content.http.http_user_agent": [
+      "HTTP用户代理"
+    ],
+    "proto_content.http.status": [
+      "HTTP响应码"
+    ],
+    "proto_content.http.url": [
+      "URL"
+    ],
+    "protocol_4": [
+      "协议"
+    ],
+    "protocol_type": [
+      "协议"
+    ],
+    "proxy_port": [
+      "目的端口",
+      "XFF端口"
+    ],
+    "proxy_type": [
+      "协议"
+    ],
+    "pwd_type": [
+      "威胁子类型",
+      "认证类型"
+    ],
+    "qname": [
+      "域名"
+    ],
+    "query_string": [
+      "HTTP请求参数"
+    ],
+    "r_args": [
+      "HTTP请求参数",
+      "命令行参数"
+    ],
+    "r_atk": [
+      "攻击技术ID",
+      "攻击载荷"
+    ],
+    "r_device": [
+      "设备名称"
+    ],
+    "r_dip_s": [
+      "目的地址"
+    ],
+    "r_dport": [
+      "目的端口"
+    ],
+    "r_hostname": [
+      "HTTP主机"
+    ],
+    "r_method_name": [
+      "HTTP请求方法"
+    ],
+    "r_post": [
+      "HTTP请求体",
+      "原始请求数据"
+    ],
+    "r_protocol_name": [
+      "协议"
+    ],
+    "r_rsp_body": [
+      "HTTP响应体"
+    ],
+    "r_ruleid": [
+      "威胁规则ID"
+    ],
+    "r_severity": [
+      "威胁等级"
+    ],
+    "r_sip_s": [
+      "源地址"
+    ],
+    "r_sport": [
+      "源端口"
+    ],
+    "r_type_name": [
+      "威胁规则名称",
+      "威胁名称"
+    ],
+    "r_url": [
+      "URL"
+    ],
+    "raw_client_ip": [
+      "XRI地址",
+      "XFF地址",
+      "源地址"
+    ],
+    "rawdata": [
+      "原始请求数据",
+      "流量数据"
+    ],
+    "rawinfo": [
+      "原始信息",
+      "流量数据"
+    ],
+    "raylog.c_country": [
+      "国家编码",
+      "国家"
+    ],
+    "raylog.c_province": [
+      "省份"
+    ],
+    "raylog.count": [
+      "事件计数",
+      "威胁数量"
+    ],
+    "raylog.r_action": [
+      "事件动作"
+    ],
+    "raylog.r_args": [
+      "HTTP请求参数",
+      "命令行参数"
+    ],
+    "raylog.r_atk": [],
+    "raylog.r_cdnip": [
+      "CDN地址"
+    ],
+    "raylog.r_device": [
+      "设备名称"
+    ],
+    "raylog.r_hdr": [
+      "HTTP请求头"
+    ],
+    "raylog.r_hostname": [
+      "主机名称",
+      "HTTP主机",
+      "域名"
+    ],
+    "raylog.r_match_len": [],
+    "raylog.r_methord": [
+      "HTTP请求方法"
+    ],
+    "raylog.r_post": [],
+    "raylog.r_severity_name": [
+      "威胁等级",
+      "邮件威胁等级"
+    ],
+    "raylog.r_sip_s": [
+      "源地址"
+    ],
+    "raylog.r_sport": [
+      "源端口"
+    ],
+    "raylog.r_type_name": [
+      "事件类型",
+      "威胁子类型"
+    ],
+    "raylog.r_url": [
+      "URL",
+      "HTTP请求路径"
+    ],
+    "raylog.r_xffip": [
+      "XFF地址",
+      "XFF地址列表"
+    ],
+    "rcvdbyte": [
+      "响应流量字节数"
+    ],
+    "real_ip": [
+      "XRI地址",
+      "服务端IP"
+    ],
+    "recipient": [
+      "收件人",
+      "收件箱"
+    ],
+    "ref": [
+      "事件引用链接",
+      "HTTP引用"
+    ],
+    "referer": [
+      "HTTP引用"
+    ],
+    "referralurl": [
+      "事件引用链接",
+      "HTTP引用"
+    ],
+    "repeat": [],
+    "repeat_count": [
+      "事件计数",
+      "威胁数量"
+    ],
+    "req_1": [
+      "原始请求数据",
+      "HTTP请求内容",
+      "请求流量"
+    ],
+    "req_body": [
+      "HTTP请求体",
+      "HTTP请求内容"
+    ],
+    "req_header": [
+      "HTTP请求头",
+      "原始请求数据"
+    ],
+    "reqhdr": [
+      "HTTP请求头"
+    ],
+    "request": [
+      "原始请求数据",
+      "HTTP请求内容"
+    ],
+    "requestBody": [
+      "HTTP请求体",
+      "原始请求数据"
+    ],
+    "requestClientApplication": [
+      "HTTP用户代理"
+    ],
+    "requestDomain": [
+      "域名",
+      "HTTP主机"
+    ],
+    "requestHeader": [
+      "HTTP请求头",
+      "原始请求数据"
+    ],
+    "requestMethod": [
+      "HTTP请求方法"
+    ],
+    "requestUrlQuery": [
+      "URL",
+      "HTTP请求路径"
+    ],
+    "request_domain": [
+      "域名",
+      "HTTP主机"
+    ],
+    "request_method": [
+      "HTTP请求方法"
+    ],
+    "requestbody": [
+      "HTTP请求体",
+      "原始请求数据"
+    ],
+    "requestheaders": [
+      "HTTP请求头"
+    ],
+    "requestheaders.Cookie": [
+      "http_cookie",
+      "服务端cookie"
+    ],
+    "requestheaders.Referer": [
+      "HTTP引用"
+    ],
+    "requestheaders.User-Agent": [
+      "HTTP用户代理"
+    ],
+    "requestheaders.X-Forwarded-Host": [
+      "HTTP主机",
+      "域名"
+    ],
+    "requestheaders.X-Forwarded-Port": [
+      "XFF端口",
+      "目的端口"
+    ],
+    "requestheaders.X-Forwarded-Proto": [
+      "协议"
+    ],
+    "res_body": [
+      "HTTP响应体",
+      "HTTP响应内容"
+    ],
+    "res_head": [
+      "HTTP响应头",
+      "原始响应数据"
+    ],
+    "resp_1": [
+      "原始响应数据",
+      "HTTP响应内容",
+      "HTTP响应体"
+    ],
+    "resp_body": [
+      "HTTP响应体",
+      "HTTP响应内容"
+    ],
+    "resp_data": [
+      "原始响应数据",
+      "HTTP响应内容"
+    ],
+    "resp_status_code": [
+      "HTTP响应码"
+    ],
+    "responseCode": [
+      "HTTP响应码"
+    ],
+    "responseHeader": [
+      "HTTP响应头"
+    ],
+    "responseMsg": [
+      "HTTP响应体",
+      "HTTP响应内容",
+      "原始响应数据"
+    ],
+    "response_code": [
+      "HTTP响应码"
+    ],
+    "response_domain": [
+      "域名"
+    ],
+    "responsebody": [
+      "HTTP响应体"
+    ],
+    "responseheaders": [
+      "HTTP响应头"
+    ],
+    "ret_code": [
+      "HTTP响应码"
+    ],
+    "retcode": [
+      "HTTP响应码"
+    ],
+    "rid": [
+      "威胁规则ID",
+      "用户RID"
+    ],
+    "risk_count": [
+      "威胁数量",
+      "事件计数"
+    ],
+    "risk_level": [
+      "威胁等级",
+      "邮件威胁等级",
+      "漏洞级别"
+    ],
+    "risk_name": [
+      "威胁等级",
+      "威胁名称"
+    ],
+    "risk_type": [
+      "威胁子类型",
+      "事件类型"
+    ],
+    "rsp_body": [
+      "HTTP响应体",
+      "HTTP响应内容"
+    ],
+    "rsp_content_length": [
+      "HTTP内容长度"
+    ],
+    "rsp_content_type": [
+      "HTTP内容类型"
+    ],
+    "rsp_data": [
+      "原始响应数据",
+      "HTTP响应头"
+    ],
+    "rsp_header": [
+      "HTTP响应头"
+    ],
+    "rsp_status": [
+      "HTTP响应码"
+    ],
+    "rsphdr": [
+      "HTTP响应头"
+    ],
+    "rule": [
+      "威胁规则ID",
+      "防火墙规则ID"
+    ],
+    "ruleId": [
+      "威胁规则ID",
+      "防火墙规则ID"
+    ],
+    "ruleName": [
+      "威胁规则名称",
+      "威胁名称"
+    ],
+    "rule_desc": [
+      "威胁描述",
+      "事件描述"
+    ],
+    "rule_id": [
+      "威胁规则ID",
+      "防火墙规则ID"
+    ],
+    "rule_labels.0x100606.password": [
+      "用户密码"
+    ],
+    "rule_msg": [
+      "威胁规则名称",
+      "威胁描述"
+    ],
+    "rule_name_conflict_dv_rename": [
+      "威胁规则名称"
+    ],
+    "ruleid": [
+      "威胁规则ID",
+      "防火墙规则ID"
+    ],
+    "s_group": [
+      "源区域",
+      "源国家"
+    ],
+    "sampleMdFive": [
+      "文件MD5"
+    ],
+    "sampleType": [
+      "文件类型",
+      "样本家族"
+    ],
+    "scanned_ip_list": [
+      "目的地址列表",
+      "主机IP列表"
+    ],
+    "scity": [
+      "源城市",
+      "城市"
+    ],
+    "scity_name": [
+      "源城市",
+      "城市"
+    ],
+    "scountry_name": [
+      "源国家",
+      "国家"
+    ],
+    "sdev": [
+      "设备名称",
+      "入接口"
+    ],
+    "security_name": [
+      "事件源",
+      "事件类型"
+    ],
+    "security_type": [
+      "事件类型",
+      "威胁子类型"
+    ],
+    "sender": [
+      "发件人"
+    ],
+    "sensitive-content": [],
+    "sensitive1": [
+      "手机号"
+    ],
+    "sensitive2": [],
+    "sensitive3": [
+      "身份证"
+    ],
+    "sensitive5": [
+      "用户名称"
+    ],
+    "sensitive6": [],
+    "sensitive7": [
+      "用户邮箱"
+    ],
+    "sensor_name": [
+      "设备名称",
+      "事件源"
+    ],
+    "sentbyte": [
+      "请求流量字节数"
+    ],
+    "ser_status_code": [
+      "HTTP响应码"
+    ],
+    "serial": [],
+    "server": [
+      "服务端软件版本",
+      "服务器名称"
+    ],
+    "server_addr": [
+      "服务端IP"
+    ],
+    "server_ip_addr": [
+      "服务端IP",
+      "主机IP"
+    ],
+    "server_port": [
+      "目的端口",
+      "监听端口"
+    ],
+    "sess_key": [
+      "会话ID",
+      "SMB会话ID"
+    ],
+    "session_info.dip": [
+      "目的地址"
+    ],
+    "session_info.dport": [
+      "目的端口"
+    ],
+    "session_info.sip": [
+      "源地址"
+    ],
+    "session_info.sport": [
+      "源端口"
+    ],
+    "severity1": [
+      "威胁等级",
+      "邮件威胁等级"
+    ],
+    "severity_id": [
+      "威胁等级",
+      "威胁分数"
+    ],
+    "sgeo": [
+      "源区域",
+      "源国家"
+    ],
+    "shost": [
+      "源地址",
+      "主机IP"
+    ],
+    "sig_names": [
+      "威胁规则名称",
+      "威胁名称"
+    ],
+    "signature": [
+      "威胁规则名称",
+      "威胁名称"
+    ],
+    "sip1": [
+      "源地址"
+    ],
+    "sip2": [
+      "源地址",
+      "目的地址"
+    ],
+    "sip_addr": [
+      "源区域"
+    ],
+    "sip_region": [
+      "源区域",
+      "源省份"
+    ],
+    "sipv6": [
+      "源地址",
+      "主机IP"
+    ],
+    "site": [
+      "URL"
+    ],
+    "site_name": [
+      "网站名称",
+      "机构名称"
+    ],
+    "skyeye_type": [
+      "事件类型",
+      "威胁子类型"
+    ],
+    "slatitude": [
+      "纬度"
+    ],
+    "slongitude": [
+      "经度"
+    ],
+    "smac": [
+      "源MAC"
+    ],
+    "solution": [
+      "威胁处置建议"
+    ],
+    "soprt": [
+      "源端口"
+    ],
+    "source": [],
+    "source-ip": [
+      "源地址"
+    ],
+    "source-port": [
+      "源端口"
+    ],
+    "source.ip": [
+      "源地址"
+    ],
+    "source.mac": [
+      "源MAC"
+    ],
+    "source.port": [
+      "源端口"
+    ],
+    "sourceIp": [
+      "源地址"
+    ],
+    "sourceMac": [
+      "源MAC"
+    ],
+    "sourcePort": [
+      "源端口"
+    ],
+    "sourceUser": [
+      "源用户名称",
+      "用户名称"
+    ],
+    "source_ip": [
+      "源地址"
+    ],
+    "source_port": [
+      "源端口"
+    ],
+    "sport": [
+      "源端口"
+    ],
+    "spt": [
+      "源端口"
+    ],
+    "src": [
+      "源地址"
+    ],
+    "srcGeoCity": [
+      "源城市"
+    ],
+    "srcGeoCountry": [
+      "源国家"
+    ],
+    "srcGeoLatitude": [
+      "纬度"
+    ],
+    "srcGeoLongitude": [
+      "经度"
+    ],
+    "srcMacAddress": [
+      "源MAC"
+    ],
+    "srcSecurityZone": [
+      "源安全域",
+      "源区域"
+    ],
+    "srcTransAddress": [
+      "源nat转换地址"
+    ],
+    "src_addr": [
+      "源地址"
+    ],
+    "src_addr_list": [
+      "源地址列表"
+    ],
+    "src_addr_v4": [
+      "源地址"
+    ],
+    "src_city": [
+      "源城市"
+    ],
+    "src_country": [
+      "源国家"
+    ],
+    "src_country_name": [
+      "源国家",
+      "国家"
+    ],
+    "src_int": [
+      "入接口"
+    ],
+    "src_ip_city": [
+      "源城市"
+    ],
+    "src_ip_country": [
+      "源国家"
+    ],
+    "src_ip_country_code": [
+      "源国家编码"
+    ],
+    "src_ip_geoloc": [
+      "纬度",
+      "经度"
+    ],
+    "src_ip_hostName": [
+      "源主机名称"
+    ],
+    "src_ip_latitude": [
+      "纬度"
+    ],
+    "src_ip_longitude": [
+      "经度"
+    ],
+    "src_ip_v6": [
+      "源地址"
+    ],
+    "src_lat": [
+      "纬度"
+    ],
+    "src_lon": [
+      "经度"
+    ],
+    "src_province": [
+      "源省份"
+    ],
+    "src_state": [
+      "源国家编码"
+    ],
+    "srcaddr": [
+      "源地址"
+    ],
+    "srcintf": [
+      "入接口"
+    ],
+    "srcip": [
+      "源地址"
+    ],
+    "srcregion": [
+      "源区域"
+    ],
+    "sregion_name": [
+      "源区域"
+    ],
+    "ssl.version": [
+      "TLS协议版本",
+      "协议版本"
+    ],
+    "state": [
+      "事件状态",
+      "会话状态"
+    ],
+    "static.basic_info.md5": [
+      "文件MD5"
+    ],
+    "static.basic_info.sha1": [
+      "文件SHA1"
+    ],
+    "static.basic_info.sha256": [
+      "文件SHA256"
+    ],
+    "static.file_structure.Code Size": [
+      "文件大小"
+    ],
+    "status_code": [
+      "HTTP响应码"
+    ],
+    "subCategory": [
+      "威胁子类型",
+      "事件类型"
+    ],
+    "sub_desc": [
+      "威胁描述",
+      "事件描述"
+    ],
+    "sub_type": [
+      "威胁子类型",
+      "事件类型"
+    ],
+    "sub_violations": [
+      "威胁信息",
+      "事件描述"
+    ],
+    "subcategory": [
+      "威胁子类型",
+      "事件类型"
+    ],
+    "subtype": [
+      "威胁子类型"
+    ],
+    "succeed_username": [
+      "用户名称",
+      "用户邮箱"
+    ],
+    "success": [
+      "事件结果"
+    ],
+    "suggest": [
+      "威胁处置建议"
+    ],
+    "summary-count": [
+      "事件计数"
+    ],
+    "summary.md5": [
+      "文件MD5"
+    ],
+    "summary.sha256": [
+      "文件SHA256"
+    ],
+    "super_type": [
+      "事件类型",
+      "威胁子类型"
+    ],
+    "syslog.count": [
+      "事件计数"
+    ],
+    "syslog.r_account": [
+      "用户名称",
+      "操作账号"
+    ],
+    "syslog.r_actiondetails": [
+      "事件动作"
+    ],
+    "syslog.r_area": [
+      "源区域",
+      "目的区域"
+    ],
+    "syslog.r_args": [
+      "HTTP请求参数",
+      "HTTP请求头"
+    ],
+    "syslog.r_atk": [
+      "攻击载荷",
+      "原始请求数据"
+    ],
+    "syslog.r_body": [
+      "HTTP请求体"
+    ],
+    "syslog.r_cdnip": [
+      "CDN地址"
+    ],
+    "syslog.r_device": [
+      "设备名称",
+      "事件源"
+    ],
+    "syslog.r_dip_s": [
+      "目的地址"
+    ],
+    "syslog.r_domain": [
+      "域名"
+    ],
+    "syslog.r_dport": [
+      "目的端口"
+    ],
+    "syslog.r_hdr": [
+      "HTTP请求头"
+    ],
+    "syslog.r_host": [
+      "HTTP主机",
+      "主机IP"
+    ],
+    "syslog.r_method_name": [
+      "HTTP请求方法"
+    ],
+    "syslog.r_mode": [],
+    "syslog.r_password": [
+      "用户密码"
+    ],
+    "syslog.r_policyid": [
+      "防火墙规则ID"
+    ],
+    "syslog.r_post": [
+      "HTTP请求体",
+      "HTTP请求参数"
+    ],
+    "syslog.r_protection_name": [
+      "模块名称"
+    ],
+    "syslog.r_protocol_name": [
+      "协议"
+    ],
+    "syslog.r_rsp_body": [
+      "HTTP响应体"
+    ],
+    "syslog.r_rsp_hdr": [
+      "HTTP响应头"
+    ],
+    "syslog.r_ruleid": [
+      "威胁规则ID",
+      "防火墙规则ID"
+    ],
+    "syslog.r_severity": [
+      "威胁等级"
+    ],
+    "syslog.r_severity_name": [
+      "威胁等级"
+    ],
+    "syslog.r_sip_s": [
+      "源地址"
+    ],
+    "syslog.r_sport": [
+      "源端口"
+    ],
+    "syslog.r_type": [
+      "事件类型"
+    ],
+    "syslog.r_url": [
+      "URL",
+      "HTTP请求路径"
+    ],
+    "syslog.r_xffip": [
+      "XFF地址"
+    ],
+    "syslog.r_xip": [
+      "XRI地址",
+      "源地址"
+    ],
+    "szResult": [
+      "原始响应数据",
+      "原始信息"
+    ],
+    "tacticId": [
+      "ATTCK战术ID",
+      "攻击战术ID"
+    ],
+    "tag": [
+      "事件标签"
+    ],
+    "tag_id": [],
+    "target_ip_location.city": [
+      "目的城市"
+    ],
+    "target_ip_location.code": [
+      "目的国家编码"
+    ],
+    "target_ip_location.country": [
+      "目的国家"
+    ],
+    "target_ip_location.desc": [
+      "目的区域"
+    ],
+    "target_port": [
+      "目的端口"
+    ],
+    "target_ports": [
+      "目的端口列表",
+      "目的端口"
+    ],
+    "tcpFlag": [
+      "TCP标志"
+    ],
+    "tcp_payload": [
+      "流量数据",
+      "攻击载荷"
+    ],
+    "techniquesId": [
+      "ATTCK技术ID",
+      "攻击技术ID"
+    ],
+    "therat_i": [
+      "威胁子类型",
+      "威胁信息"
+    ],
+    "therat_t": [
+      "威胁子类型",
+      "威胁名称"
+    ],
+    "threat": [
+      "威胁名称",
+      "威胁子类型"
+    ],
+    "threat serverity": [
+      "威胁等级"
+    ],
+    "threat severity": [
+      "威胁等级"
+    ],
+    "threat type": [
+      "威胁子类型"
+    ],
+    "threat-type": [
+      "威胁子类型",
+      "威胁名称"
+    ],
+    "threat.ioc": [
+      "IOC值",
+      "域名"
+    ],
+    "threat.module": [
+      "模块名称",
+      "威胁检测引擎名称"
+    ],
+    "threat.phase": [
+      "攻击链阶段"
+    ],
+    "threat.severity": [
+      "威胁等级"
+    ],
+    "threat.suuid": [
+      "威胁规则ID",
+      "威胁检测引擎ID"
+    ],
+    "threat.tag": [
+      "标记",
+      "事件标签",
+      "威胁特征"
+    ],
+    "threat.type": [
+      "威胁子类型",
+      "威胁名称"
+    ],
+    "threat_class": [
+      "威胁子类型",
+      "威胁特征"
+    ],
+    "threat_desc": [
+      "威胁描述"
+    ],
+    "threat_flag": [],
+    "threat_i": [
+      "威胁名称",
+      "威胁子类型"
+    ],
+    "threat_msg": [
+      "威胁名称",
+      "威胁信息"
+    ],
+    "threat_n": [
+      "威胁名称",
+      "威胁子类型"
+    ],
+    "threat_t": [
+      "威胁名称",
+      "威胁子类型",
+      "威胁信息"
+    ],
+    "threat_tag": [
+      "标记",
+      "威胁特征"
+    ],
+    "threat_type": [
+      "威胁子类型",
+      "威胁名称"
+    ],
+    "threat_type1": [
+      "威胁子类型",
+      "威胁名称"
+    ],
+    "threattype": [
+      "威胁子类型",
+      "威胁名称"
+    ],
+    "tmp_threat_info": [
+      "威胁信息",
+      "威胁描述"
+    ],
+    "to": [
+      "收件人",
+      "收件箱"
+    ],
+    "to_where": [
+      "计算机组"
+    ],
+    "tool": [
+      "攻击工具"
+    ],
+    "tool_type": [
+      "远控类型",
+      "攻击工具"
+    ],
+    "topic_info.account_name": [
+      "用户名称",
+      "操作账号"
+    ],
+    "topic_info.account_password": [
+      "用户密码"
+    ],
+    "topic_info.dip": [
+      "目的地址"
+    ],
+    "topic_info.direct": [
+      "流量方向"
+    ],
+    "topic_info.dns_a": [
+      "DNS响应地址",
+      "DNS响应记录"
+    ],
+    "topic_info.dns_direction": [
+      "流量方向"
+    ],
+    "topic_info.dns_type": [
+      "DNS查询类型",
+      "DNS响应类型"
+    ],
+    "topic_info.http_code": [
+      "HTTP响应码"
+    ],
+    "topic_info.sip_ipv4": [
+      "源地址"
+    ],
+    "topic_info.sport": [
+      "源端口"
+    ],
+    "total_bytes": [
+      "请求流量字节数",
+      "响应流量字节数"
+    ],
+    "total_pkts": [
+      "请求流量包数",
+      "响应流量包数"
+    ],
+    "tpye": [
+      "事件类型",
+      "威胁子类型"
+    ],
+    "trueclntip": [
+      "XRI地址",
+      "XFF地址"
+    ],
+    "trueip": [
+      "XRI地址",
+      "XFF地址"
+    ],
+    "unit_hostname": [
+      "主机名称"
+    ],
+    "up_payload": [
+      "攻击载荷",
+      "原始请求数据",
+      "HTTP请求内容"
+    ],
+    "upload_page": [
+      "URL",
+      "HTTP请求路径"
+    ],
+    "url_path": [
+      "URL",
+      "HTTP请求路径"
+    ],
+    "urlpath": [
+      "URL",
+      "HTTP请求路径"
+    ],
+    "use_times": [
+      "事件计数"
+    ],
+    "user.password": [
+      "用户密码"
+    ],
+    "user.success_password": [
+      "用户密码"
+    ],
+    "userAgent": [
+      "HTTP用户代理"
+    ],
+    "user_agent": [
+      "HTTP用户代理"
+    ],
+    "user_gid": [
+      "用户组ID",
+      "实际用户组ID",
+      "有效用户组ID"
+    ],
+    "user_gname": [
+      "用户组名称",
+      "用户名称"
+    ],
+    "user_password": [
+      "用户密码"
+    ],
+    "user_target_user_id": [
+      "用户ID",
+      "目的用户SID"
+    ],
+    "useragent": [
+      "HTTP用户代理"
+    ],
+    "vd": [],
+    "version": [
+      "TLS协议版本"
+    ],
+    "victim_addr": [
+      "受害者地址"
+    ],
+    "victims_list": [
+      "受害者组",
+      "目的地址列表"
+    ],
+    "violation_details": [
+      "事件描述",
+      "原始信息"
+    ],
+    "violation_rating": [
+      "威胁分数",
+      "威胁等级"
+    ],
+    "virus-name": [
+      "病毒名称"
+    ],
+    "visit_direction": [
+      "流量方向"
+    ],
+    "visit_link": [
+      "URL",
+      "HTTP主机",
+      "域名"
+    ],
+    "waf_method": [
+      "HTTP请求方法"
+    ],
+    "weak_asset_host": [
+      "主机IP",
+      "目的地址"
+    ],
+    "weak_asset_port": [
+      "目的端口",
+      "监听端口"
+    ],
+    "weak_type": [
+      "事件原因"
+    ],
+    "weakpasswd_source": [
+      "威胁来源"
+    ],
+    "websec_attack_ip": [
+      "攻击者地址"
+    ],
+    "websec_attack_port": [
+      "攻击者端口"
+    ],
+    "websec_req_cookie": [
+      "http_cookie"
+    ],
+    "websec_req_header": [
+      "HTTP请求头",
+      "原始请求数据"
+    ],
+    "websec_req_host": [
+      "HTTP主机",
+      "服务端主机名称"
+    ],
+    "websec_req_method": [
+      "HTTP请求方法"
+    ],
+    "websec_req_payload": [
+      "攻击载荷",
+      "原始请求数据",
+      "HTTP请求体"
+    ],
+    "websec_req_user_agent": [
+      "HTTP用户代理"
+    ],
+    "websec_resp_code": [
+      "HTTP响应码"
+    ],
+    "websec_resp_header": [
+      "HTTP响应头",
+      "原始响应数据"
+    ],
+    "websec_resp_payload": [
+      "原始响应数据",
+      "HTTP响应体",
+      "攻击载荷"
+    ],
+    "websec_victim_ip": [
+      "受害者地址"
+    ],
+    "websec_victim_port": [
+      "受害者端口"
+    ],
+    "ws_req_url": [
+      "URL",
+      "HTTP请求路径"
+    ],
+    "ws_resp_code": [
+      "HTTP响应码"
+    ],
+    "x_forwarded_for": [
+      "XFF地址",
+      "XFF地址列表"
+    ],
+    "x_forwarded_for_header_value": [
+      "XFF地址",
+      "XFF地址列表"
+    ],
+    "xff": [
+      "XFF地址",
+      "XFF地址列表"
+    ],
+    "xff2": [
+      "XFF地址"
+    ],
+    "xff_src_addr": [
+      "XFF地址",
+      "源地址"
+    ],
+    "xip": [
+      "XRI地址",
+      "XFF地址",
+      "主机IP"
+    ],
+    "yara_alert_name": [
+      "威胁名称",
+      "病毒名称",
+      "威胁规则名称"
+    ],
+    "yara_file_md5": [
+      "文件MD5"
+    ],
+    "yara_original_filename": [
+      "文件名称"
+    ],
+    "zone l2-untrust": [
+      "事件描述",
+      "源区域"
+    ],
+    "zone_ip": [
+      "源地址",
+      "目的地址"
+    ],
+    "zone_name": [
+      "源安全域",
+      "域信息"
+    ],
+    "严重等级": [
+      "威胁等级"
+    ],
+    "严重级别": [
+      "威胁等级",
+      "漏洞级别"
+    ],
+    "威胁类型": [
+      "威胁子类型",
+      "威胁名称"
+    ],
+    "指纹": [
+      "JA3指纹",
+      "JA3指纹hash"
+    ],
+    "攻击事件描述": [
+      "事件描述"
+    ],
+    "攻击方向": [
+      "流量方向"
+    ],
+    "日志类型": [
+      "事件类型"
+    ],
+    "源IP": [
+      "源地址"
+    ],
+    "用户": [
+      "用户名称"
+    ],
+    "目的IP": [
+      "目的地址"
+    ],
+    "策略名称": [
+      "配置名称",
+      "防火墙规则"
+    ],
+    "系统动作": [
+      "事件动作"
+    ],
+    "\"HTTP URL\"": [
+      "URL",
+      "HTTP请求路径"
+    ],
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": [],
+    "7": [],
+    "8": [],
+    "9": [],
+    "Action": [
+      "事件动作"
+    ],
+    "Action(1053)": [
+      "事件动作"
+    ],
+    "Application(1002)": [
+      "应用名",
+      "协议"
+    ],
+    "AttackType": [
+      "威胁子类型",
+      "事件类型"
+    ],
+    "Cause of anomaly": [
+      "事件原因"
+    ],
+    "Content": [
+      "事件内容",
+      "原始信息"
+    ],
+    "EventName": [
+      "威胁名称",
+      "事件摘要"
+    ],
+    "EvtCount": [
+      "事件计数"
+    ],
+    "Host": [
+      "HTTP主机",
+      "主机名称"
+    ],
+    "PolicyName(1079)": [
+      "配置名称",
+      "防火墙规则"
+    ],
+    "Protocol(1001)": [
+      "协议"
+    ],
+    "ProtocolType": [
+      "协议"
+    ],
+    "action": [
+      "事件动作"
+    ],
+    "alarm_name": [
+      "威胁名称"
+    ],
+    "alert_type": [
+      "事件类型",
+      "威胁子类型"
+    ],
+    "app": [
+      "应用名",
+      "协议"
+    ],
+    "appendix": [
+      "URL",
+      "域名"
+    ],
+    "asset_ip": [
+      "主机IP",
+      "目的地址"
+    ],
+    "attack": [
+      "威胁子类型",
+      "威胁场景"
+    ],
+    "attack-name": [
+      "威胁名称",
+      "威胁规则名称",
+      "漏洞名称"
+    ],
+    "attack_msgs": [
+      "威胁信息",
+      "威胁描述"
+    ],
+    "attack_status": [
+      "攻击结果",
+      "事件结果",
+      "事件状态"
+    ],
+    "attack_type": [
+      "威胁场景",
+      "事件类型",
+      "威胁子类型"
+    ],
+    "attacker_ip": [
+      "攻击者地址"
+    ],
+    "attackid": [
+      "ATTCK技术ID",
+      "威胁规则ID"
+    ],
+    "behavior_desc": [
+      "事件描述",
+      "威胁描述"
+    ],
+    "behavior_name": [
+      "威胁名称",
+      "事件类型"
+    ],
+    "bulletin": [
+      "威胁处置建议"
+    ],
+    "category": [
+      "事件类型",
+      "威胁子类型"
+    ],
+    "classtype": [
+      "事件类型",
+      "威胁子类型"
+    ],
+    "code": [
+      "事件动作"
+    ],
+    "content": [
+      "事件内容",
+      "原始信息"
+    ],
+    "count": [
+      "事件计数"
+    ],
+    "country": [
+      "国家"
+    ],
+    "danger_degree": [
+      "威胁等级",
+      "威胁分数"
+    ],
+    "defend_type": [],
+    "desc": [
+      "事件描述",
+      "威胁描述"
+    ],
+    "description": [
+      "事件描述",
+      "威胁描述"
+    ],
+    "destGeoRegion": [
+      "目的区域",
+      "目的省份"
+    ],
+    "detail_info": [
+      "威胁信息",
+      "威胁描述",
+      "事件描述"
+    ],
+    "device_ip": [
+      "主机IP",
+      "服务端IP"
+    ],
+    "dname": [
+      "设备名称",
+      "主机名称"
+    ],
+    "dsp_msg": [
+      "事件描述",
+      "事件摘要"
+    ],
+    "ecount": [
+      "事件计数"
+    ],
+    "engine_type": [
+      "威胁检测引擎ID",
+      "威胁检测引擎名称"
+    ],
+    "event": [
+      "事件摘要",
+      "威胁名称",
+      "事件类型"
+    ],
+    "eventName": [
+      "事件摘要",
+      "事件类型",
+      "威胁名称"
+    ],
+    "eventdetails": [
+      "事件内容",
+      "事件标签"
+    ],
+    "eventname": [
+      "事件摘要",
+      "威胁名称",
+      "事件类型"
+    ],
+    "evilTag": [
+      "事件标签",
+      "威胁特征"
+    ],
+    "evt_name": [
+      "威胁名称",
+      "病毒名称",
+      "事件摘要"
+    ],
+    "family": [
+      "病毒家族",
+      "样本家族",
+      "情报恶意家族"
+    ],
+    "field0": [],
+    "field1": [],
+    "field10": [],
+    "field11": [],
+    "field12": [],
+    "field13": [],
+    "field14": [],
+    "field15": [],
+    "field16": [],
+    "field17": [],
+    "field18": [],
+    "field19": [],
+    "field2": [],
+    "field20": [],
+    "field21": [],
+    "field22": [],
+    "field23": [],
+    "field24": [
+      "源地址",
+      "目的地址",
+      "主机IP"
+    ],
+    "field25": [],
+    "field26": [],
+    "field27": [],
+    "field29": [],
+    "field3": [],
+    "field30": [],
+    "field31": [],
+    "field37": [],
+    "field38": [],
+    "field39": [],
+    "field4": [],
+    "field5": [],
+    "field6": [],
+    "field7": [],
+    "field8": [],
+    "field9": [
+      "事件类型",
+      "威胁名称"
+    ],
+    "file": [
+      "文件名称",
+      "文件内容"
+    ],
+    "file_dir": [
+      "文件目录"
+    ],
+    "group": [
+      "计算机组"
+    ],
+    "host": [
+      "HTTP主机",
+      "主机IP",
+      "目的地址"
+    ],
+    "http.host": [
+      "HTTP主机"
+    ],
+    "http.request_body": [
+      "HTTP请求体"
+    ],
+    "http.resp_body": [
+      "HTTP响应体"
+    ],
+    "http.server_header_names": [
+      "HTTP响应头"
+    ],
+    "http.uri": [
+      "URL",
+      "HTTP请求路径"
+    ],
+    "interface": [
+      "入接口",
+      "出接口"
+    ],
+    "ioc": [
+      "IOC值",
+      "IOC列表"
+    ],
+    "ip": [
+      "源地址",
+      "攻击者地址"
+    ],
+    "log-type": [
+      "事件类型"
+    ],
+    "log_type": [
+      "事件类型"
+    ],
+    "message": [
+      "流量数据",
+      "原始信息"
+    ],
+    "method": [
+      "HTTP请求方法"
+    ],
+    "module": [
+      "模块名称"
+    ],
+    "msg": [
+      "事件描述",
+      "威胁信息",
+      "原始信息"
+    ],
+    "name": [
+      "威胁名称",
+      "威胁规则名称",
+      "事件摘要"
+    ],
+    "net.dns.type": [
+      "DNSQR类型",
+      "DNS响应类型"
+    ],
+    "net.http.reqs_body": [
+      "HTTP请求体"
+    ],
+    "net.http.resp_body": [
+      "HTTP响应体"
+    ],
+    "op": [
+      "事件动作",
+      "操作类型"
+    ],
+    "packet": [
+      "流量数据",
+      "原始信息"
+    ],
+    "parent_process_path": [
+      "父进程路径"
+    ],
+    "payload": [
+      "攻击载荷"
+    ],
+    "port": [
+      "源端口",
+      "目的端口"
+    ],
+    "probeId": [
+      "蜜罐探针ID",
+      "蜜罐探针名称"
+    ],
+    "probeIp": [
+      "代理地址",
+      "主机IP"
+    ],
+    "proto": [
+      "协议"
+    ],
+    "protoname": [
+      "协议"
+    ],
+    "province": [
+      "省份"
+    ],
+    "reason": [
+      "事件原因",
+      "威胁名称"
+    ],
+    "recorder": [
+      "事件源",
+      "事件类型"
+    ],
+    "req_head": [
+      "原始请求数据",
+      "HTTP请求头"
+    ],
+    "requestUrl": [
+      "URL",
+      "HTTP请求路径"
+    ],
+    "ret": [
+      "事件结果"
+    ],
+    "risk": [
+      "威胁等级"
+    ],
+    "rsp_head": [
+      "HTTP响应头",
+      "原始响应数据"
+    ],
+    "scountry": [
+      "源国家",
+      "国家"
+    ],
+    "service": [
+      "协议",
+      "服务名称"
+    ],
+    "service_name": [
+      "服务名称",
+      "协议"
+    ],
+    "severity": [
+      "威胁等级",
+      "威胁分数"
+    ],
+    "sid": [
+      "会话ID",
+      "流量ID"
+    ],
+    "signature_id": [
+      "威胁规则ID"
+    ],
+    "sip": [
+      "源地址"
+    ],
+    "srcGeoRegion": [
+      "源区域",
+      "源省份",
+      "源国家"
+    ],
+    "src_ip": [
+      "源地址"
+    ],
+    "status": [
+      "HTTP响应码",
+      "事件状态",
+      "会话状态"
+    ],
+    "sub_category": [
+      "威胁子类型",
+      "事件类型"
+    ],
+    "subject": [
+      "威胁名称",
+      "事件摘要",
+      "事件类型"
+    ],
+    "syslog.c_country": [
+      "源国家",
+      "国家",
+      "目的国家"
+    ],
+    "syslog.r_action": [
+      "事件动作"
+    ],
+    "syslog.r_city": [
+      "城市",
+      "目的城市",
+      "源城市"
+    ],
+    "syslog.r_country": [
+      "国家",
+      "源国家",
+      "目的国家"
+    ],
+    "syslog.r_hostname": [
+      "主机名称",
+      "主机IP",
+      "服务端主机名称"
+    ],
+    "syslog.r_layer_name": [
+      "协议"
+    ],
+    "syslog.r_province": [
+      "省份",
+      "源省份",
+      "目的省份"
+    ],
+    "syslog.r_type_name": [
+      "威胁名称",
+      "事件类型"
+    ],
+    "tags": [
+      "事件标签",
+      "标记"
+    ],
+    "target": [
+      "威胁名称",
+      "威胁信息",
+      "事件摘要"
+    ],
+    "target_ip": [
+      "目的地址",
+      "受害者地址"
+    ],
+    "threat.msg": [
+      "威胁信息",
+      "威胁描述"
+    ],
+    "threat.name": [
+      "威胁名称",
+      "威胁规则名称"
+    ],
+    "tmp_threat_type": [
+      "威胁子类型",
+      "威胁名称"
+    ],
+    "type": [
+      "事件类型",
+      "威胁子类型"
+    ],
+    "uid": [
+      "用户ID",
+      "会话ID"
+    ],
+    "url": [
+      "URL",
+      "HTTP请求路径"
+    ],
+    "user": [
+      "用户名称"
+    ],
+    "user_target_user": [
+      "目的用户名称",
+      "用户名称"
+    ],
+    "victim": [
+      "受害者地址"
+    ],
+    "vuln_desc": [
+      "威胁描述",
+      "事件描述"
+    ],
+    "vuln_name": [
+      "漏洞名称",
+      "威胁名称"
+    ],
+    "vuln_type": [
+      "威胁子类型",
+      "事件类型"
+    ],
+    "websec_req_payload_size": [
+      "HTTP请求长度",
+      "请求流量字节数"
+    ],
+    "websec_req_url": [
+      "HTTP请求路径",
+      "URL"
+    ],
+    "websec_resp_payload_size": [
+      "响应流量字节数",
+      "HTTP内容长度"
+    ],
+    "攻击类型": [
+      "威胁子类型",
+      "事件类型",
+      "威胁名称"
+    ]
+  }
+}
